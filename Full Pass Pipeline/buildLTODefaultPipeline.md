@@ -1,8 +1,6 @@
-# Full Pass Pipeline
+# buildLTODefaultPipeline
 
-An overview of the entire LLVM pass pipeline. Passes that are suspected (or confirmed) to affect code layout are indicated.
-
-## buildLTODefaultPipeline
+**I believe this pipeline is unused in the current version of LLVM, as there are no references to it. [[1]](#1)**
 
 - [invokeFullLinkTimeOptimizationEarlyEPCallbacks](https://llvm.org/doxygen/classllvm_1_1PassBuilder.html#ad3a19c4dfd315d77ffb14a769cf583af)(MPM, Level);
 
@@ -178,3 +176,14 @@ An overview of the entire LLVM pass pipeline. Passes that are suspected (or conf
 - [addAnnotationRemarksPass](https://llvm.org/doxygen/PassBuilderPipelines_8cpp.html#a38315765eaec2665ca76556b908a593d)(MPM);
 
 **End of BuildLTODefaultPipeline**
+
+## References
+
+[1] https://llvm.org/doxygen/classllvm_1_1PassBuilder.html#ab319565ffed9e4cb2aff1aa78847ec2d
+
+
+
+
+
+
+
