@@ -40,15 +40,39 @@ https://github.com/user-attachments/assets/a5a412f6-67bb-4a95-af51-4222598970ab
 The linker's job is to take the sorted list of procedures produced by the above algorithm and position the procedures accordingly.
 
 ## PH Basic Block Positioning
-* How does the Basic Block Positioning algorithm work (second prototype)? Throughout the control flow of a program, there commonly exist paths that are rarely actually executed, such as error checking or input checking. The intuition for the PH basic block positioning algorithm is that rarely executed blocks can be moved far away from the main execution path. This will increase the locality of the frequently executed blocks, and reduce the number of dormant instructions brought into the I-cache, compacting the cache lines to ideally only contain instructions that will be executed. This algorithm also relies on profiling information before repositioning any blocks.
+* How does the Basic Block Positioning algorithm work (second prototype)? Throughout the control flow of a program, there commonly exist paths that are rarely actually executed, such as error checking or input checking. The intuition for the PH basic block positioning algorithm is that rarely executed blocks can be moved far away from the main execution path. This will increase the locality of the frequently executed blocks, and reduce the number of dormant instructions brought into the I-cache, compacting the cache lines to ideally only contain instructions that will be executed. This algorithm also relies on profiling information before repositioning any blocks. In order to position the blocks, the number of times each CFG edge is taken is recorded by the profiler. This information is helpful for determining which basic blocks are rarely accessed, and for determining the blocks that should be placed close together. 
 
-  
+
+
+## Improvements to the PH algorithm
+
+## Differences in Target Architecture 
+
+## Link-time positioning optimizations
+
+## Post link-time positioning optimizations 
+
+## Modern/future research directions
+
+(THE ABOVE ARE IN CHRONOLOGICAL ORDER, BELOW IS ANYTHING SPECIFICALLY LLVM RELATED WHICH WILL BE LINKED TO THE INDIVIDUAL PASS PAGES)
+
+### Code positioning in LLVM
+
+## PGO in LLVM
+
+## Without PGO in LLVM 
+
+## Link-time positioning optimizations related to LLVM (Maybe?)
+
+## Post link-time positioning optimizations related to LLVM (BOLT)
 
 
 
 ### Random Questions
 * Are there different/further intuitions for altering code layout based on current state of the art architectures?
 * How has PH's procedure placement algorithm been adapted to use weights for code layout passes that do not have access to profiling data - search source code for this
+* Why is the PH procedure graph undirected?
+* Are there more in depth algorithms for determining which basic blocks should be closest together, beyond counting edge executions?
 
 
 
