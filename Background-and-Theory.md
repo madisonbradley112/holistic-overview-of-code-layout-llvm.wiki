@@ -21,6 +21,7 @@ Code layout refers to the ordering of instructions within memory for a given pro
 
 * How do the PH algorithms follow the intuition? The PH paper introduces two prototypes for modifying code layout. The first prototype is a strategy for keeping procedures that have a caller-callee relationship physically close together. If one procedure calls another frequently, these two procedures should be physically close. The second prototype is related to basic block reordering. There are often segments of code that are executed very rarely sprinkled within a frequently executed segment of code. This rare segments can be moved far from the frequent segments.
 
+## PH Procedure Positioning
 * How does the procedure movement algorithm work (first prototype)? The procedure positioning algorithm follows these steps:
 1. Collect procedure execution frequency data by profiling the original code.
 2. Build an undirected weighted call graph using the profile data. Nodes are procedures, edges are calls between procedures, weights are the frequency of function calls that occurred during profiling.
@@ -35,6 +36,14 @@ The coalesced nodes will be placed next to each other in the final code layout.
 Note that when coalescing nodes where one or multiple are the results of previous coalescing, the choice of which procedures are placed next to each other is based on which procedures were most closely connected in the original call graph. For example, in the GIF below when merging nodes A,D and C,F in step 3 the final ordering of the procedures will be D,A,C,F, because A and C are connected in the original graph, so since there is a caller-callee relationship between A and C, albeit one of lesser weight, it is deemed to be a more optimal ordering than to put two potentially less related procedures together, like A and F. The example used in the GIF was adapted from the example graph in the original Petti-Hansen _Profile Guided Code Positioning_ paper.
 
 https://github.com/user-attachments/assets/a5a412f6-67bb-4a95-af51-4222598970ab
+
+The linker's job is to take the sorted list of procedures produced by the above algorithm and position the procedures accordingly.
+
+## PH Basic Block Positioning
+* How does the Basic Block Positioning algorithm work (second prototype)? Throughout the control flow of a program, there commonly exist paths that are rarely actually executed, such as error checking or input checking. The intuition for the PH basic block positioning algorithm is that rarely executed blocks can be moved far away from the main execution path. This will increase the locality of the frequently executed blocks, and reduce the number of dormant instructions brought into the I-cache, compacting the cache lines to ideally only contain instructions that will be executed. This algorithm also relies on profiling information before repositioning any blocks.
+
+  
+
 
 
 ### Random Questions
