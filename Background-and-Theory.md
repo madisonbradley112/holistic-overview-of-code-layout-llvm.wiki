@@ -26,7 +26,7 @@ Code layout refers to the ordering of instructions within memory for a given pro
 1. Collect procedure execution frequency data by profiling the original code.
 2. Build an undirected weighted call graph using the profile data. Nodes are procedures, edges are calls between procedures, weights are the frequency of function calls that occurred during profiling. Note that this graph is undirected, so the whether a node in the graph is a callee or a caller is not distinguishable.
 3. Find procedures that are called by many other procedures (What is the heuristic here? what does "Many" mean?). Merge these edges into a single edge, combining their weights. (How is this actually done?) The intuition behind this is to better condense hub nodes (functions like print) that are called from many places.
-4. Find edges between two procedures that form a recursive cycle in the call graph (SCC). Merge these edges into a single edge, combining their weights.
+4. Find edges between two procedures that form a recursive cycle in the call graph (SCC). Merge these edges into a single edge, combining their weights. The intuition for doing this is that mutually recursive functions should remain next to each other because they will always end up calling each other, so they definitely should be placed close together.
 5. Find the most highly weighted edge, breaking ties arbitrarily. Coalesce the two nodes that connect the heavy edge into a single node.
 6. Repeat step 5 until there are no remaining edges in the graph.
 The coalesced nodes will be placed next to each other in the final code layout.
@@ -46,25 +46,43 @@ The linker's job is to take the sorted list of procedures produced by the above 
 
 ## Improvements to the PH algorithm
 
-## Differences in Target Architecture 
+### Ext-TSP Algorithm
 
-## Link-time positioning optimizations
+### Differences in Target Architecture 
 
-## Post link-time positioning optimizations 
+### Link-time positioning optimizations
 
-## Modern/future research directions
+### Post link-time positioning optimizations 
+
+### Modern/future research directions
 
 (THE ABOVE ARE IN CHRONOLOGICAL ORDER, BELOW IS ANYTHING SPECIFICALLY LLVM RELATED WHICH WILL BE LINKED TO THE INDIVIDUAL PASS PAGES)
 
 ### Code positioning in LLVM
 
-## PGO in LLVM
+* CodeLayout.cpp [LINK TO FILE PAGE IN WIKI]
+** "The file implements "cache-aware" layout algorithms of basic blocks and functions in a binary."
+** This pass is not run alone, it is called by other layout passes such as MachineBlockPlacement.cpp, PGO function reordering [PGOFunctionOrder, FIND THIS PASS], and post-link optimizers [LINK THESE ALSO].
+** It is run during the Codegen part of the pipeline
+** Explain how the Edges are merged, and how chaining is done, and explain the Ext-TSP algorithm.
+** This pass is intended to be used with profile info, but it also can be run without it (explain how).
 
-## Without PGO in LLVM 
+* MachineBlockPlacement.cpp [LINK TO PASS PAGE IN WIKI]
 
-## Link-time positioning optimizations related to LLVM (Maybe?)
+* MachineFunctionSplitter [LINK TO PASS PAGE IN WIKI]
+** follows PH algorithms of clumping hot code sections close together and moving cold sections far away
 
-## Post link-time positioning optimizations related to LLVM (BOLT)
+* PGOFunctionOrder [LINK TO PASS PAGE IN WIKI]
+
+
+
+### PGO in LLVM
+
+### Without PGO in LLVM 
+
+### Link-time positioning optimizations related to LLVM (Maybe?)
+
+### Post link-time positioning optimizations related to LLVM (BOLT)
 
 
 
