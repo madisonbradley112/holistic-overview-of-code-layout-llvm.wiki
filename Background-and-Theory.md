@@ -22,7 +22,7 @@ Code layout refers to the ordering of instructions within memory for a given pro
 * How do the PH algorithms follow the intuition? The PH paper introduces two prototypes for modifying code layout. The first prototype is a strategy for keeping procedures that have a caller-callee relationship physically close together. If one procedure calls another frequently, these two procedures should be physically close. The second prototype is related to basic block reordering. There are often segments of code that are executed very rarely sprinkled within a frequently executed segment of code. This rare segments can be moved far from the frequent segments.
 
 ## PH Procedure Positioning
-* How does the procedure movement algorithm work (first prototype)? The procedure positioning algorithm follows these steps:
+How does the procedure movement algorithm work (first prototype)? The procedure positioning algorithm follows these steps:
 1. Collect procedure execution frequency data by profiling the original code.
 2. Build an undirected weighted call graph using the profile data. Nodes are procedures, edges are calls between procedures, weights are the frequency of function calls that occurred during profiling. Note that this graph is undirected, so the whether a node in the graph is a callee or a caller is not distinguishable.
 3. Find procedures that are called by many other procedures (What is the heuristic here? what does "Many" mean?). Merge these edges into a single edge, combining their weights. (How is this actually done?) The intuition behind this is to better condense hub nodes (functions like print) that are called from many places.
@@ -40,7 +40,23 @@ https://github.com/user-attachments/assets/a5a412f6-67bb-4a95-af51-4222598970ab
 The linker's job is to take the sorted list of procedures produced by the above algorithm and position the procedures accordingly.
 
 ## PH Basic Block Positioning
-* How does the Basic Block Positioning algorithm work (second prototype)? Throughout the control flow of a program, there commonly exist paths that are rarely actually executed, such as error checking or input checking. The intuition for the PH basic block positioning algorithm is that rarely executed blocks can be moved far away from the main execution path. This will increase the locality of the frequently executed blocks, and reduce the number of dormant instructions brought into the I-cache, compacting the cache lines to ideally only contain instructions that will be executed. This algorithm also relies on profiling information before repositioning any blocks. In order to position the blocks, the number of times each CFG edge is taken is recorded by the profiler. This information is helpful for determining which basic blocks are rarely accessed, and for determining the blocks that should be placed close together. 
+How does the Basic Block Positioning algorithm work (second prototype)? Throughout the control flow of a program, there commonly exist paths that are rarely actually executed, such as error checking or input checking. The intuition for the PH basic block positioning algorithm is that rarely executed blocks can be moved far away from the main execution path. This will increase the locality of the frequently executed blocks, and reduce the number of dormant instructions brought into the I-cache, compacting the cache lines to ideally only contain instructions that will be executed. This algorithm also relies on profiling information before repositioning any blocks. In order to position the blocks, the number of times each CFG edge is taken is recorded by the profiler. This information is helpful for determining which basic blocks are rarely accessed, and for determining the blocks that should be placed close together. 
+
+After constructing the weighted CFG there are two algorithms that determine the positioning of the basic blocks. The first is a top-down algorithm, meaning the root nodes (entry basic blocks for a procedure) are placed first, followed by successor nodes. The second is a bottom-up algorithm, that creates chains of blocks that should be placed linearly next to each other in the new code.
+
+Steps for Top-down Algorithm (Note this algorithm was not actually implemented in the original PH paper, has it been implemented elsewhere?):
+For each procedure in program, do the following:
+1. Place the entry block.
+2. Place the highest weighted successor of the previous block.
+3. Repeat step 2 until all successors of the current block have been placed already. 
+4. From the remaining unplaced blocks, place the one with the highest weighted connection to any previously placed block.
+5. Algorithm ends once all blocks have been placed.
+
+[insert gif]
+
+Steps for Bottom-up Algorithm:
+
+
 
 
 
