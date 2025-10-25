@@ -55,6 +55,13 @@ For each procedure in program, do the following:
 [insert gif]
 
 Steps for Bottom-up Algorithm:
+Note that a motivation behind this algorithm is to reduce the number of taken branches, thereby increasing the number of block fall-throughs, leading to better I-cache locality and matching the branch predictor preference to not take forward branches. (Modern work has investigated if this heuristic is still optimal based on the complexity of modern branch predictors such as TAGE, modern cache design, and modern prefetchers [6?].)
+For each procedure in program, do the following:
+1. Find the highest weighted edge in the weighted CFG. Join these two blocks together into a chain; note the direction of the edge matters, the parent node will be at the beginning of the chain, and the child node will be at the end of the chain.
+2. Find the next highest weighted edge in the weighted CFG. If the child node of this edge is connected to the end node of an existing chain, extend the original chain to include the new node. If the parent node of this edge is connected to the beginning of an existing chain, extend the original chain to include the new node. Else, create a separate chain.
+3. Repeat step 2 until all edges are processed. Some blocks may not be a part of any chain.
+4. The next part of this algorithm involves ordering the chains in the final code layout. Referencing the motivation for this algorithm, chains should be placed in a way that minimizes the number of taken branches.  
+
 
 
 
@@ -107,6 +114,7 @@ Steps for Bottom-up Algorithm:
 * How has PH's procedure placement algorithm been adapted to use weights for code layout passes that do not have access to profiling data - search source code for this
 * Why is the PH procedure graph undirected?
 * Are there more in depth algorithms for determining which basic blocks should be closest together, beyond counting edge executions?
+* Any updates for the algorithm 2 for PH BB placement based on modern branch predictors? Or is it still a good heuristic to reduce taken branches for the sake of the I-cache
 
 
 
@@ -116,4 +124,5 @@ Steps for Bottom-up Algorithm:
 [3?] https://dl.acm.org/doi/pdf/10.1145/330249.330254 Temporal ordering (long one)
 [4?] https://research.facebook.com/file/239900718045884/cgo2017-hfsort-final1.pdf C3
 [5?] https://dl.acm.org/doi/pdf/10.1145/3302516.3307358 Codestitcher
+[6?] https://arxiv.org/pdf/1809.04676 Improved Basic Block Reordering
 
