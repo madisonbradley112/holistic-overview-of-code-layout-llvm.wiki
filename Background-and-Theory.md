@@ -30,20 +30,11 @@ Code layout refers to the ordering of instructions within memory for a given pro
 6. Repeat step 5 until there are no remaining edges in the graph.
 The coalesced nodes will be placed next to each other in the final code layout.
 
-<img src="https://raw.githubusercontent.com/madisonbradley112/cmput680/main/PHLayoutAnimation.gif"
-     width="600"
-     alt="Pettis–Hansen animation"
-     style="max-width:100%;"/>
+
 
 Note that when coalescing nodes where one or multiple are the results of previous coalescing, the choice of which procedures are placed next to each other is based on which procedures were most closely connected in the original call graph. For example, in the GIF below when merging nodes A,D and C,F in step 3 the final ordering of the procedures will be D,A,C,F, because A and C are connected in the original graph, so since there is a caller-callee relationship between A and C, albeit one of lesser weight, it is deemed to be a more optimal ordering than to put two potentially less related procedures together, like A and F. The example used in the GIF was adapted from the example graph in the original Petti-Hansen _Profile Guided Code Positioning_ paper.
 
-
- 
-
-
-
-
-
+https://github.com/user-attachments/assets/a5a412f6-67bb-4a95-af51-4222598970ab
 
 
 ### Random Questions
