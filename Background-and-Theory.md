@@ -8,26 +8,30 @@ After the general background and algorithms are explained, I think it is a good 
 The most important work in the field of code layout positioning was presented in the paper _Profile Guided Code Positioning_ by Karl Pettis and Robert C. Hansen. The algorithms described in this paper lay the foundations on which a significant amount of modern work, and code layout transformations within LLVM are built upon. Karl Pettis and Robert C. Hansen's foundational algorithms will be referred to as the "PH algorithms" throughout this Wiki, and will be expanded upon in a future section. [LINK THE SECTION]
 
 (Bullet list to organize ideas roughly)
-* Whay is code layout? 
-***
+* What is code layout? 
 Code layout refers to the ordering of instructions within memory for a given program. It will be shown below that the physical positions of functions, basic blocks, and even individual instructions in a program significantly impacts its execution performance.
 
 * What is the reason for research into code layout? The main motivation for relocating code is the instruction cache access performance. (Maybe explain brief history of I-cache, citing [2]: During the 1980s, I-caches started to emerge as a way to split caches into being either Data or Instruction specific, because the time it took a processor to access either the unified cache or RAM memory was undesirable. Splitting the unified cache improves both access latency and bandwidth for cache accesses[2]). 
 
 * How does the I-cache relate to code layout? Similar to any other cache, the I-cache is limited in size, and can only hold a subset of a program's instructions (assuming a non-trivial program size). If a certain group of instructions are frequently executed in sequence, keeping them close together in the instruction cache allows for fast instruction fetching. 
 
-* Ok, but how does 
+* How does the layout of the code in memory impact the I-cache performance?  Poor program locality translates directly to poor instruction cache locality. If frequently executed blocks of a program are located nearby in memory, the instruction memory hierarchy is less strained, and performs better. The PH algorithms are motivated by these frequent instruction cache misses caused by poor locality, as well as frequent TLB misses, and excessing page thrashing all caused by program execution jumping to distant locations, often across multiple pages. Overall, jumping between distant code regions is a burden on the memory hierarchy, so reordering the physical code layout can reduce a significant amount of this burden.
 
-However, at this time compiler optimizations were not 
+* Intuition behind the PH algorithms? The intuition behind the PH algorithms is that frequently executed sections of code should be located close together in memory.
+
+* How do the PH algorithms follow the intuition? The PH paper introduces two prototypes for modifying code layout. The first prototype is a strategy for keeping procedures that have a caller-callee relationship physically close together. If one procedure calls another frequently, these two procedures should be physically close. The second prototype is related to basic block reordering. There are often segments of code that are executed very rarely sprinkled within a frequently executed segment of code. This rare segments can be moved far from the frequent segments.
+
+* How does the first prototype work? 
 
 
 
 
 
-
+### Random Questions
+* Are there different/further intuitions for altering code layout based on current state of the art architectures?
 
 
 ### Temporary Bibliography
 [1] https://dl.acm.org/doi/pdf/10.1145/93548.93550
 [2] https://www.engineering.iastate.edu/~zzhang/courses/cpre585-f04/reading/smith-csur82-cache.pdf
-***
+
