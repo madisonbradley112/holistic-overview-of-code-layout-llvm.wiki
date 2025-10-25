@@ -24,9 +24,13 @@ Code layout refers to the ordering of instructions within memory for a given pro
 * How does the procedure movement algorithm work (first prototype)? The procedure positioning algorithm follows these steps:
 1. Collect procedure execution frequency data by profiling the original code.
 2. Build an undirected weighted call graph using the profile data. Nodes are procedures, edges are calls between procedures, weights are the frequency of function calls that occurred during profiling.
-3. Find edges that connect procedures that call the same other procedure from many places.
-4. Find edges that procedures that form a recursive cycle in the call graph (SCC).
-5. For each edge found in steps 3 and 4, merge the two nodes that connect the edge into a single node.
+3. Find edges that connect procedures that call the same other procedure from many places. Merge these edges into a single edge, combining their weights.
+4. Find edges between two procedures that form a recursive cycle in the call graph (SCC). Merge these edges into a single edge, combining their weights.
+5. Find the most highly weighted edge, breaking ties arbitrarily. Coalesce the two nodes that connect the heavy edge into a single node.
+6. Repeat step 5 until there are no remaining edges in the graph.
+The coalesced nodes will be placed next to each other in the final code layout.
+
+ 
 
 
 
