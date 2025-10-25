@@ -21,7 +21,14 @@ Code layout refers to the ordering of instructions within memory for a given pro
 
 * How do the PH algorithms follow the intuition? The PH paper introduces two prototypes for modifying code layout. The first prototype is a strategy for keeping procedures that have a caller-callee relationship physically close together. If one procedure calls another frequently, these two procedures should be physically close. The second prototype is related to basic block reordering. There are often segments of code that are executed very rarely sprinkled within a frequently executed segment of code. This rare segments can be moved far from the frequent segments.
 
-* How does the first prototype work? 
+* How does the procedure movement algorithm work (first prototype)? The procedure positioning algorithm follows these steps:
+1. Collect procedure execution frequency data by profiling the original code.
+2. Build an undirected weighted call graph using the profile data. Nodes are procedures, edges are calls between procedures, weights are the frequency of function calls that occurred during profiling.
+3. Find edges that connect procedures that call the same other procedure from many places.
+4. Find edges that procedures that form a recursive cycle in the call graph (SCC).
+5. For each edge found in steps 3 and 4, merge the two nodes that connect the edge into a single node.
+
+
 
 
 
@@ -29,6 +36,8 @@ Code layout refers to the ordering of instructions within memory for a given pro
 
 ### Random Questions
 * Are there different/further intuitions for altering code layout based on current state of the art architectures?
+* How has PH's procedure placement algorithm been adapted to use weights for code layout passes that do not have access to profiling data - search source code for this
+
 
 
 ### Temporary Bibliography
