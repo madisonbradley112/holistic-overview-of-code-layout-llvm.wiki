@@ -24,8 +24,8 @@ Code layout refers to the ordering of instructions within memory for a given pro
 ## PH Procedure Positioning
 * How does the procedure movement algorithm work (first prototype)? The procedure positioning algorithm follows these steps:
 1. Collect procedure execution frequency data by profiling the original code.
-2. Build an undirected weighted call graph using the profile data. Nodes are procedures, edges are calls between procedures, weights are the frequency of function calls that occurred during profiling.
-3. Find edges that connect procedures that call the same other procedure from many places. Merge these edges into a single edge, combining their weights.
+2. Build an undirected weighted call graph using the profile data. Nodes are procedures, edges are calls between procedures, weights are the frequency of function calls that occurred during profiling. Note that this graph is undirected, so the whether a node in the graph is a callee or a caller is not distinguishable.
+3. Find procedures that are called by many other procedures (What is the heuristic here? what does "Many" mean?). Merge these edges into a single edge, combining their weights. (How is this actually done?) The intuition behind this is to better condense hub nodes (functions like print) that are called from many places.
 4. Find edges between two procedures that form a recursive cycle in the call graph (SCC). Merge these edges into a single edge, combining their weights.
 5. Find the most highly weighted edge, breaking ties arbitrarily. Coalesce the two nodes that connect the heavy edge into a single node.
 6. Repeat step 5 until there are no remaining edges in the graph.
@@ -77,6 +77,9 @@ The linker's job is to take the sorted list of procedures produced by the above 
 
 
 ### Temporary Bibliography
-[1] https://dl.acm.org/doi/pdf/10.1145/93548.93550
+[1] https://dl.acm.org/doi/pdf/10.1145/93548.93550 PH
 [2] https://www.engineering.iastate.edu/~zzhang/courses/cpre585-f04/reading/smith-csur82-cache.pdf
+[3?] https://dl.acm.org/doi/pdf/10.1145/330249.330254 Temporal ordering (long one)
+[4?] https://research.facebook.com/file/239900718045884/cgo2017-hfsort-final1.pdf C3
+[5?] https://dl.acm.org/doi/pdf/10.1145/3302516.3307358 Codestitcher
 
