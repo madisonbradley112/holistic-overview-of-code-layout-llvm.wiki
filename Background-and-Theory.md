@@ -66,6 +66,12 @@ For each procedure in program, do the following:
 5. Referencing the motivation for this algorithm, chains should be placed in a way that minimizes the number of taken branches. For any node with two successors (a conditional branch), the chain including the block most frequently following the conditional branch should be placed before the chain with the block less commonly chosen by the condition. This is so the more commonly executed code is the fall-through after the conditional branch. The blocks composing each chain are placed next to each other in the same linear order they are in within the chain.
 6. Repeat the chain placing process in step 5 until all blocks have been placed.
 
+
+<video width="640" controls autoplay loop muted playsinline>
+  <source src="https://github.com/madisonbradley112/cmput680/raw/main/PHAlgo2Chains.mp4" type="video/mp4">
+  Sorry, your browser does not support embedded videos.
+</video>
+
 Note that the algorithm cannot always satisfy all preferences. For example, in step X of the Gif ...
 
 
