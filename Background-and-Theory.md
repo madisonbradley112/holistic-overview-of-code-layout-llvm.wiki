@@ -68,7 +68,7 @@ For each procedure in program, do the following:
 
 
 <video width="640" controls autoplay loop muted playsinline>
-  <source src="https://github.com/madisonbradley112/cmput680/raw/main/PHAlgo2Chains.mp4" type="video/mp4">
+  <source src="https://raw.githubusercontent.com/madisonbradley112/cmput680/main/PHAlgo2Chains.mp4" type="video/mp4">
   Sorry, your browser does not support embedded videos.
 </video>
 
