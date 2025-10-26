@@ -37,7 +37,10 @@ The coalesced nodes will be placed next to each other in the final code layout.
 
 Note that when coalescing nodes where one or multiple are the results of previous coalescing, the choice of which procedures are placed next to each other is based on which procedures were most closely connected in the original call graph. For example, in the GIF below when merging nodes A,D and C,F in step 3 the final ordering of the procedures will be D,A,C,F, because A and C are connected in the original graph, so since there is a caller-callee relationship between A and C, albeit one of lesser weight, it is deemed to be a more optimal ordering than to put two potentially less related procedures together, like A and F. The example used in the GIF was adapted from the example graph in the original Petti-Hansen _Profile Guided Code Positioning_ paper.
 
-https://github.com/user-attachments/assets/a5a412f6-67bb-4a95-af51-4222598970ab
+
+https://github.com/user-attachments/assets/22320302-e344-486d-82a4-e3b55aaea245
+
+
 
 The linker's job is to take the sorted list of procedures produced by the above algorithm and position the procedures accordingly.
 
