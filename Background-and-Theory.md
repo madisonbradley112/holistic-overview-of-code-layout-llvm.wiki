@@ -17,6 +17,8 @@ Code layout refers to the ordering of instructions within memory for a given pro
 
 * How does the layout of the code in memory impact the I-cache performance?  Poor program locality translates directly to poor instruction cache locality. If frequently executed blocks of a program are located nearby in memory, the instruction memory hierarchy is less strained, and performs better. The PH algorithms are motivated by these frequent instruction cache misses caused by poor locality, as well as frequent TLB misses, and excessing page thrashing all caused by program execution jumping to distant locations, often across multiple pages. Overall, jumping between distant code regions is a burden on the memory hierarchy, so reordering the physical code layout can reduce a significant amount of this burden.
 
+### 1990 - _Profile Guided Code Positioning_
+
 * Intuition behind the PH algorithms? The intuition behind the PH algorithms is that frequently executed sections of code should be located close together in memory.
 
 * How do the PH algorithms follow the intuition? The PH paper introduces two prototypes for modifying code layout. The first prototype is a strategy for keeping procedures that have a caller-callee relationship physically close together. If one procedure calls another frequently, these two procedures should be physically close. The second prototype is related to basic block reordering. There are often segments of code that are executed very rarely sprinkled within a frequently executed segment of code. This rare segments can be moved far from the frequent segments.
@@ -39,7 +41,7 @@ https://github.com/user-attachments/assets/a5a412f6-67bb-4a95-af51-4222598970ab
 
 The linker's job is to take the sorted list of procedures produced by the above algorithm and position the procedures accordingly.
 
-## PH Basic Block Positioning
+### PH Basic Block Positioning
 How does the Basic Block Positioning algorithm work (second prototype)? Throughout the control flow of a program, there commonly exist paths that are rarely actually executed, such as error checking or input checking. The intuition for the PH basic block positioning algorithm is that rarely executed blocks can be moved far away from the main execution path. This will increase the locality of the frequently executed blocks, and reduce the number of dormant instructions brought into the I-cache, compacting the cache lines to ideally only contain instructions that will be executed. This algorithm also relies on profiling information before repositioning any blocks. In order to position the blocks, the number of times each CFG edge is taken is recorded by the profiler. This information is helpful for determining which basic blocks are rarely accessed, and for determining the blocks that should be placed close together. 
 
 After constructing the weighted CFG there are two algorithms that determine the positioning of the basic blocks. The first is a top-down algorithm, meaning the root nodes (entry basic blocks for a procedure) are placed first, followed by successor nodes. The second is a bottom-up algorithm, that creates chains of blocks that should be placed linearly next to each other in the new code.
@@ -60,22 +62,27 @@ For each procedure in program, do the following:
 1. Find the highest weighted edge in the weighted CFG. Join these two blocks together into a chain; note the direction of the edge matters, the parent node will be at the beginning of the chain, and the child node will be at the end of the chain.
 2. Find the next highest weighted edge in the weighted CFG. If the child node of this edge is connected to the end node of an existing chain, extend the original chain to include the new node. If the parent node of this edge is connected to the beginning of an existing chain, extend the original chain to include the new node. Else, create a separate chain.
 3. Repeat step 2 until all edges are processed. Some blocks may not be a part of any chain.
-4. The next part of this algorithm involves ordering the chains in the final code layout. Referencing the motivation for this algorithm, chains should be placed in a way that minimizes the number of taken branches.  
+4. The next part of this algorithm involves ordering the chains in the final code layout. Place the entry node chain first. 
+5. Referencing the motivation for this algorithm, chains should be placed in a way that minimizes the number of taken branches. For any node with two successors (a conditional branch), the chain including the block most frequently following the conditional branch should be placed before the chain with the block less commonly chosen by the condition. This is so the more commonly executed code is the fall-through after the conditional branch. The blocks composing each chain are placed next to each other in the same linear order they are in within the chain.
+6. Repeat the chain placing process in step 5 until all blocks have been placed.
+
+Note that the algorithm cannot always satisfy all preferences. For example, in step X of the Gif ...
 
 
 
+### 1997 - _Temporal-ordering placement_
+### 2017 - _Call-Chain Clustering (C³)_
+### 2018 - _Improved Basic Block Reordering_ 
+Precursor to Ext-TSP
+### 2019 - _Codestitcher_
+### 2021 - _Extended TSP_
 
+### BOLT - Post link-time positioning optimizations 
 
+### Propeller - Link-time positioning optimizations
 
-## Improvements to the PH algorithm
-
-### Ext-TSP Algorithm
 
 ### Differences in Target Architecture 
-
-### Link-time positioning optimizations
-
-### Post link-time positioning optimizations 
 
 ### Modern/future research directions
 
@@ -99,7 +106,9 @@ For each procedure in program, do the following:
 
 
 
-### PGO in LLVM
+## Code positioning in LLVM
+
+### 2021 - MachineBlockPlacement.cpp is updated to improve basic block ordering by using Ext-TSP algorithm
 
 ### Without PGO in LLVM 
 
