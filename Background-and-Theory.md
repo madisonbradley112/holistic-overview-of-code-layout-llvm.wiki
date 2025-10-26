@@ -68,7 +68,7 @@ For each procedure in program, do the following:
 
 
 <video width="640" controls autoplay loop muted playsinline>
-  <source src="https://raw.githubusercontent.com/madisonbradley112/cmput680/main/PHAlgo2Chains.mp4" type="video/mp4">
+  <source src="https://private-user-images.githubusercontent.com/124319801/505688302-b0be246d-2dfb-42be-b425-b838c4eebcc9.mp4?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3NjE0NTQzNDEsIm5iZiI6MTc2MTQ1NDA0MSwicGF0aCI6Ii8xMjQzMTk4MDEvNTA1Njg4MzAyLWIwYmUyNDZkLTJkZmItNDJiZS1iNDI1LWI4MzhjNGVlYmNjOS5tcDQ_WC1BbXotQWxnb3JpdGhtPUFXUzQtSE1BQy1TSEEyNTYmWC1BbXotQ3JlZGVudGlhbD1BS0lBVkNPRFlMU0E1M1BRSzRaQSUyRjIwMjUxMDI2JTJGdXMtZWFzdC0xJTJGczMlMkZhd3M0X3JlcXVlc3QmWC1BbXotRGF0ZT0yMDI1MTAyNlQwNDQ3MjFaJlgtQW16LUV4cGlyZXM9MzAwJlgtQW16LVNpZ25hdHVyZT0xMTlkOWJlYmVhNzNmNmNjMjYyODkzNWU4ZWM3MzE3ODA5OGJjY2FlOGYwNDQxYzk2N2UyNGEyYmIwMGM2ODZlJlgtQW16LVNpZ25lZEhlYWRlcnM9aG9zdCJ9.9tCD-vdAM8Cewc8QQXCCNZ58sd-Ve-C6BB1WVhdLH28" type="video/mp4">
   Sorry, your browser does not support embedded videos.
 </video>
 
