@@ -70,16 +70,16 @@ Note that the algorithm cannot always satisfy all preferences. For example, in s
 
 
 
-### 1997 - _Temporal-ordering placement_
-### 2017 - _Call-Chain Clustering (C³)_
-### 2018 - _Improved Basic Block Reordering_ 
+## 1997 - _Temporal-ordering placement_
+## 2017 - _Call-Chain Clustering (C³)_
+## 2018 - _Improved Basic Block Reordering_ 
 Precursor to Ext-TSP
-### 2019 - _Codestitcher_
-### 2021 - _Extended TSP_
+## 2019 - _Codestitcher_
+## 2021 - _Extended TSP_
 
-### BOLT - Post link-time positioning optimizations 
+## BOLT - Post link-time positioning optimizations 
 
-### Propeller - Link-time positioning optimizations
+## Propeller - Link-time positioning optimizations
 
 
 ### Differences in Target Architecture 
