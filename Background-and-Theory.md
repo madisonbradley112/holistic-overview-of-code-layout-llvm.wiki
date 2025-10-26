@@ -67,10 +67,10 @@ For each procedure in program, do the following:
 6. Repeat the chain placing process in step 5 until all blocks have been placed.
 
 
-<video width="640" controls autoplay loop muted playsinline>
-  <source src="https://github.com/user-attachments/assets/c3ca6363-9e9c-486e-a928-23a60120e444" type="video/mp4">
-  Sorry, your browser does not support embedded videos.
-</video>
+
+https://github.com/user-attachments/assets/f62e679c-5ad6-45f4-aa39-cba827d265f9
+
+
 
 Note that the algorithm cannot always satisfy all preferences. For example, in step X of the Gif ...
 
