@@ -80,6 +80,27 @@ Note that the algorithm cannot always satisfy all preferences. For example, in s
 
 
 ## 1997 - _Temporal-ordering placement_
+
+Notes:
+* Focuses on procedure placement
+* Changes how profiling is done compared to PH. PH only counts caller/callee relations, this paper adds a time dimension (cares about how procedures are temporally related)
+* Highlights that the goals of code placement algorithms are to minimize I cache conflicts (I caches are usually direct mapped at this time?) 2. To keep instructions executed around the same time in the same working set, which minimizes page thrashing caused by code spread across many different pages being executed sequentially in close temporal space; this also relates to TLB misses. too much virtual memory paging.
+* L1 direct mapped for speed
+* mem block can only be stored in one specific cache line,  have modulo address conflict problem with other blocks. Can thrash.
+* this paper aims to place blocks that are executed in frequent alternations in memory locations that would not cause modulo conflicting address problem.
+* Says PH's weighted call graph does not contain enough information for block placement. (Says nothing about procedure interleaving)
+* PH WCG's resulting placement may be very suboptimal because it does not recognize procedure execution patterns.
+* Introduced temporal algorithm...
+* Keeps PH greedy graph merge, changes the weight meanings. Determined cache relative alignment to minimize conflicts.
+* These cost estimates are much better predictors compared to PH?
+* Good performance improvements
+* L1 opt placement could be worse due to tradeoff with L2, paper explains a compromise
+* Increases search space to account for L2 cache (finds best L1 spots, and searches nearby L1 spots if any of the are also the best L2 spots)
+* The effects of this new algorithm on TLB misses and paging systems:
+* Problem is solving the modulo conflicts reduces spacial locality between temporally related code segments. Generally not good for TLB.
+* Combines a spacial locality method (heuristic) into the above algorithm
+* Focus only on some procedures, because only a portion of total procedure relationships have cache conflict issues. 
+   
 ## 2017 - _Call-Chain Clustering (C³)_
 ## 2018 - _Improved Basic Block Reordering_ 
 Precursor to Ext-TSP
