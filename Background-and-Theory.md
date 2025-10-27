@@ -1,0 +1,182 @@
+The plan for the background section is that it should be a detailed report of all relevant theory behind the LLVM code layout passes. This will require linking many papers, as well as developer posts that explain what changes have been made to relevant passes. The intent is that this theory section is presented chronologically, starting with a detailed explanation of the Pettis-Hansen paper. When specific passes are mentioned in this section, a link to their individual page will be provided. The individual pass page will contain implementation specific details about how the algorithm is used in the pass.
+
+After the general background and algorithms are explained, I think it is a good idea to split into multiple sections, for example having an IR-based code layout changes section, a PGO section, and a link time/ post link time section. This will provide a greater intuition for how code layout changes can be accomplished in LLVM, and the how the code layout changes differ between methods. In all sections, any pass/framework within LLVM that is related to the theory presented will be linked and expanded upon in its own section.
+
+(The citations are currently going to be done following Wikipedia's style, including an in-text citation as well as a hyperlink.
+
+### Introduction to Code Layout (not edited, the writing is not great)
+The most important work in the field of code layout positioning was presented in the paper _Profile Guided Code Positioning_ by Karl Pettis and Robert C. Hansen. The algorithms described in this paper lay the foundations on which a significant amount of modern work, and code layout transformations within LLVM are built upon. Karl Pettis and Robert C. Hansen's foundational algorithms will be referred to as the "PH algorithms" throughout this Wiki, and will be expanded upon in a future section. [LINK THE SECTION]
+
+(Bullet list to organize ideas roughly)
+* What is code layout? 
+Code layout refers to the ordering of instructions within memory for a given program. It will be shown below that the physical positions of functions, basic blocks, and even individual instructions in a program significantly impacts its execution performance.
+
+* What is the reason for research into code layout? The main motivation for relocating code is the instruction cache access performance. (Maybe explain brief history of I-cache, citing [2]: During the 1980s, I-caches started to emerge as a way to split caches into being either Data or Instruction specific, because the time it took a processor to access either the unified cache or RAM memory was undesirable. Splitting the unified cache improves both access latency and bandwidth for cache accesses[2]). 
+
+* How does the I-cache relate to code layout? Similar to any other cache, the I-cache is limited in size, and can only hold a subset of a program's instructions (assuming a non-trivial program size). If a certain group of instructions are frequently executed in sequence, keeping them close together in the instruction cache allows for fast instruction fetching. 
+
+* How does the layout of the code in memory impact the I-cache performance?  Poor program locality translates directly to poor instruction cache locality. If frequently executed blocks of a program are located nearby in memory, the instruction memory hierarchy is less strained, and performs better. The PH algorithms are motivated by these frequent instruction cache misses caused by poor locality, as well as frequent TLB misses, and excessing page thrashing all caused by program execution jumping to distant locations, often across multiple pages. Overall, jumping between distant code regions is a burden on the memory hierarchy, so reordering the physical code layout can reduce a significant amount of this burden.
+
+### 1990 - _Profile Guided Code Positioning_
+
+* Intuition behind the PH algorithms? The intuition behind the PH algorithms is that frequently executed sections of code should be located close together in memory.
+
+* How do the PH algorithms follow the intuition? The PH paper introduces two prototypes for modifying code layout. The first prototype is a strategy for keeping procedures that have a caller-callee relationship physically close together. If one procedure calls another frequently, these two procedures should be physically close. The second prototype is related to basic block reordering. There are often segments of code that are executed very rarely sprinkled within a frequently executed segment of code. This rare segments can be moved far from the frequent segments.
+
+## PH Procedure Positioning
+How does the procedure movement algorithm work (first prototype)? The procedure positioning algorithm follows these steps:
+1. Collect procedure execution frequency data by profiling the original code.
+2. Build an undirected weighted call graph using the profile data. Nodes are procedures, edges are calls between procedures, weights are the frequency of function calls that occurred during profiling. Note that this graph is undirected, so the whether a node in the graph is a callee or a caller is not distinguishable.
+3. Find procedures that are called by many other procedures (What is the heuristic here? what does "Many" mean?). Merge these edges into a single edge, combining their weights. (How is this actually done?) The intuition behind this is to better condense hub nodes (functions like print) that are called from many places.
+4. Find edges between two procedures that form a recursive cycle in the call graph (SCC). Merge these edges into a single edge, combining their weights. The intuition for doing this is that mutually recursive functions should remain next to each other because they will always end up calling each other, so they definitely should be placed close together.
+5. Find the most highly weighted edge, breaking ties arbitrarily. Coalesce the two nodes that connect the heavy edge into a single node.
+6. Repeat step 5 until there are no remaining edges in the graph.
+The coalesced nodes will be placed next to each other in the final code layout.
+
+
+
+Note that when coalescing nodes where one or multiple are the results of previous coalescing, the choice of which procedures are placed next to each other is based on which procedures were most closely connected in the original call graph. For example, in the GIF below when merging nodes A,D and C,F in step 3 the final ordering of the procedures will be D,A,C,F, because A and C are connected in the original graph, so since there is a caller-callee relationship between A and C, albeit one of lesser weight, it is deemed to be a more optimal ordering than to put two potentially less related procedures together, like A and F. The example used in the GIF was adapted from the example graph in the original Petti-Hansen _Profile Guided Code Positioning_ paper.
+
+
+https://github.com/user-attachments/assets/22320302-e344-486d-82a4-e3b55aaea245
+
+
+
+The linker's job is to take the sorted list of procedures produced by the above algorithm and position the procedures accordingly.
+
+### PH Basic Block Positioning
+How does the Basic Block Positioning algorithm work (second prototype)? Throughout the control flow of a program, there commonly exist paths that are rarely actually executed, such as error checking or input checking. The intuition for the PH basic block positioning algorithm is that rarely executed blocks can be moved far away from the main execution path. This will increase the locality of the frequently executed blocks, and reduce the number of dormant instructions brought into the I-cache, compacting the cache lines to ideally only contain instructions that will be executed. This algorithm also relies on profiling information before repositioning any blocks. In order to position the blocks, the number of times each CFG edge is taken is recorded by the profiler. This information is helpful for determining which basic blocks are rarely accessed, and for determining the blocks that should be placed close together. 
+
+After constructing the weighted CFG there are two algorithms that determine the positioning of the basic blocks. The first is a top-down algorithm, meaning the root nodes (entry basic blocks for a procedure) are placed first, followed by successor nodes. The second is a bottom-up algorithm, that creates chains of blocks that should be placed linearly next to each other in the new code.
+
+Steps for Top-down Algorithm (Note this algorithm was not actually implemented in the original PH paper, has it been implemented elsewhere?):
+For each procedure in program, do the following:
+1. Place the entry block.
+2. Place the highest weighted successor of the previous block.
+3. Repeat step 2 until all successors of the current block have been placed already. 
+4. From the remaining unplaced blocks, place the one with the highest weighted connection to any previously placed block.
+5. Algorithm ends once all blocks have been placed.
+
+[insert gif]
+
+Steps for Bottom-up Algorithm:
+Note that a motivation behind this algorithm is to reduce the number of taken branches, thereby increasing the number of block fall-throughs, leading to better I-cache locality and matching the branch predictor preference to not take forward branches. (Modern work has investigated if this heuristic is still optimal based on the complexity of modern branch predictors such as TAGE, modern cache design, and modern prefetchers [6?].)
+For each procedure in program, do the following:
+1. Find the highest weighted edge in the weighted CFG. Join these two blocks together into a chain; note the direction of the edge matters, the parent node will be at the beginning of the chain, and the child node will be at the end of the chain.
+2. Find the next highest weighted edge in the weighted CFG. If the child node of this edge is connected to the end node of an existing chain, extend the original chain to include the new node. If the parent node of this edge is connected to the beginning of an existing chain, extend the original chain to include the new node. Else, create a separate chain.
+3. Repeat step 2 until all edges are processed. Some blocks may not be a part of any chain.
+4. The next part of this algorithm involves ordering the chains in the final code layout. Place the entry node chain first. 
+5. Referencing the motivation for this algorithm, chains should be placed in a way that minimizes the number of taken branches. For any node with two successors (a conditional branch), the chain including the block most frequently following the conditional branch should be placed before the chain with the block less commonly chosen by the condition. This is so the more commonly executed code is the fall-through after the conditional branch. The blocks composing each chain are placed next to each other in the same linear order they are in within the chain.
+6. Repeat the chain placing process in step 5 until all blocks have been placed.
+
+
+
+https://github.com/user-attachments/assets/f62e679c-5ad6-45f4-aa39-cba827d265f9
+
+
+
+Note that the algorithm cannot always satisfy all preferences. For example, in step X of the Gif ...
+
+
+
+## 1997 - _Temporal-ordering placement_
+
+Notes:
+* Focuses on procedure placement
+* Changes how profiling is done compared to PH. PH only counts caller/callee relations, this paper adds a time dimension (cares about how procedures are temporally related)
+* Highlights that the goals of code placement algorithms are to minimize I cache conflicts (I caches are usually direct mapped at this time?) 2. To keep instructions executed around the same time in the same working set, which minimizes page thrashing caused by code spread across many different pages being executed sequentially in close temporal space; this also relates to TLB misses. too much virtual memory paging.
+* L1 direct mapped for speed
+* mem block can only be stored in one specific cache line,  have modulo address conflict problem with other blocks. Can thrash.
+* this paper aims to place blocks that are executed in frequent alternations in memory locations that would not cause modulo conflicting address problem.
+* Says PH's weighted call graph does not contain enough information for block placement. (Says nothing about procedure interleaving)
+* PH WCG's resulting placement may be very suboptimal because it does not recognize procedure execution patterns.
+* Introduced temporal algorithm...
+* Keeps PH greedy graph merge, changes the weight meanings. Determined cache relative alignment to minimize conflicts.
+* These cost estimates are much better predictors compared to PH?
+* Good performance improvements
+* L1 opt placement could be worse due to tradeoff with L2, paper explains a compromise
+* Increases search space to account for L2 cache (finds best L1 spots, and searches nearby L1 spots if any of the are also the best L2 spots)
+* The effects of this new algorithm on TLB misses and paging systems:
+* Problem is solving the modulo conflicts reduces spacial locality between temporally related code segments. Generally not good for TLB.
+* Combines a spacial locality method (heuristic) into the above algorithm
+* Focus only on some procedures, because only a portion of total procedure relationships have cache conflict issues. 
+* JIT dynamic relocation mentioned
+   
+## 2017 - _Call-Chain Clustering (C³)_
+* About massive programs, already heavily optimized code
+* In such massive code the sequential instructions can often be far apart spacially 
+* Same I cache and TLB hit rate targets as previous
+* Looking at function placement
+* sample based profiling(?) perf?
+* PH procedure placement has logical problem, this paper approaches the problem that the PH WCG is undirected
+* introduces call chain clustering algorithm to fix this
+* C3 uses directed call graph
+* Problem of jumping forward or backward, as well as length of jumps
+* page size important: specifically 4KB page size (could this be altered), optimize within pages
+* Talk about huge pages
+
+
+
+## 2018 - _Improved Basic Block Reordering_ 
+Precursor to Ext-TSP
+## 2019 - _Codestitcher_
+## 2021 - _Extended TSP_
+
+## BOLT - Post link-time positioning optimizations 
+
+## Propeller - Link-time positioning optimizations
+
+
+### Differences in Target Architecture 
+
+### Modern/future research directions
+
+(THE ABOVE ARE IN CHRONOLOGICAL ORDER, BELOW IS ANYTHING SPECIFICALLY LLVM RELATED WHICH WILL BE LINKED TO THE INDIVIDUAL PASS PAGES)
+
+### Code positioning in LLVM
+
+* CodeLayout.cpp [LINK TO FILE PAGE IN WIKI]
+** "The file implements "cache-aware" layout algorithms of basic blocks and functions in a binary."
+** This pass is not run alone, it is called by other layout passes such as MachineBlockPlacement.cpp, PGO function reordering [PGOFunctionOrder, FIND THIS PASS], and post-link optimizers [LINK THESE ALSO].
+** It is run during the Codegen part of the pipeline
+** Explain how the Edges are merged, and how chaining is done, and explain the Ext-TSP algorithm.
+** This pass is intended to be used with profile info, but it also can be run without it (explain how).
+
+* MachineBlockPlacement.cpp [LINK TO PASS PAGE IN WIKI]
+
+* MachineFunctionSplitter [LINK TO PASS PAGE IN WIKI]
+** follows PH algorithms of clumping hot code sections close together and moving cold sections far away
+
+* PGOFunctionOrder [LINK TO PASS PAGE IN WIKI]
+
+
+
+## Code positioning in LLVM
+
+### 2021 - MachineBlockPlacement.cpp is updated to improve basic block ordering by using Ext-TSP algorithm
+
+### Without PGO in LLVM 
+
+### Link-time positioning optimizations related to LLVM (Maybe?)
+
+### Post link-time positioning optimizations related to LLVM (BOLT)
+
+
+
+### Random Questions
+* Are there different/further intuitions for altering code layout based on current state of the art architectures?
+* How has PH's procedure placement algorithm been adapted to use weights for code layout passes that do not have access to profiling data - search source code for this
+* Why is the PH procedure graph undirected?
+* Are there more in depth algorithms for determining which basic blocks should be closest together, beyond counting edge executions?
+* Any updates for the algorithm 2 for PH BB placement based on modern branch predictors? Or is it still a good heuristic to reduce taken branches for the sake of the I-cache
+
+
+
+### Temporary Bibliography
+[1] https://dl.acm.org/doi/pdf/10.1145/93548.93550 PH
+[2] https://www.engineering.iastate.edu/~zzhang/courses/cpre585-f04/reading/smith-csur82-cache.pdf
+[3?] https://dl.acm.org/doi/pdf/10.1145/330249.330254 Temporal ordering (long one)
+[4?] https://research.facebook.com/file/239900718045884/cgo2017-hfsort-final1.pdf C3
+[5?] https://dl.acm.org/doi/pdf/10.1145/3302516.3307358 Codestitcher
+[6?] https://arxiv.org/pdf/1809.04676 Improved Basic Block Reordering
+
