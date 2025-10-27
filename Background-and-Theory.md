@@ -100,8 +100,23 @@ Notes:
 * Problem is solving the modulo conflicts reduces spacial locality between temporally related code segments. Generally not good for TLB.
 * Combines a spacial locality method (heuristic) into the above algorithm
 * Focus only on some procedures, because only a portion of total procedure relationships have cache conflict issues. 
+* JIT dynamic relocation mentioned
    
 ## 2017 - _Call-Chain Clustering (C³)_
+* About massive programs, already heavily optimized code
+* In such massive code the sequential instructions can often be far apart spacially 
+* Same I cache and TLB hit rate targets as previous
+* Looking at function placement
+* sample based profiling(?) perf?
+* PH procedure placement has logical problem, this paper approaches the problem that the PH WCG is undirected
+* introduces call chain clustering algorithm to fix this
+* C3 uses directed call graph
+* Problem of jumping forward or backward, as well as length of jumps
+* page size important: specifically 4KB page size (could this be altered), optimize within pages
+* Talk about huge pages
+
+
+
 ## 2018 - _Improved Basic Block Reordering_ 
 Precursor to Ext-TSP
 ## 2019 - _Codestitcher_
