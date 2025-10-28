@@ -115,14 +115,42 @@ Notes:
 * page size important: specifically 4KB page size (could this be altered), optimize within pages
 * Talk about huge pages
 
+** BOLT
 
 
-## 2018 - _Improved Basic Block Reordering_ 
-Precursor to Ext-TSP
+
+
+
 ## 2019 - _Codestitcher_
+* Skip maybe, not super related to LLVM
+
+
+## 2020 - _Improved Basic Block Reordering_ 
+* Intro to Ext-TSP 
+* Traditional methods was a version of TSP (including PH), centered on maximizing fallthrough branches
+* TSP not aware of cache and processor extra info 
+* This paper is looking into a similar thing to the 1997 temporal ordering paper, that the location of the code in the cache matters. The previous paper focused on procedure placement, this one on basic block placement.
+* TSP may put blocks in suboptimal cache line location ( a hot path could be spread over multiple cache lines)
+* It may be better to optimize for cache line locality than for branch fallthroughs
+* Introduces Ext-TSP: A new score function based on machine learning to better model a cache system.
+* Used Bayesian optimization to search for the best features + weights to use in this score function.
+* What features were looked at?
+* Jump length
+* Jump direction
+* Conditional or unconditional jump?
+* What was found?
+* Fallthroughs were still a great feature to optimize
+* But non fallthrough jump directions still matter, and there are important d
+
+
+
+
+
 ## 2021 - _Extended TSP_
 
 ## BOLT - Post link-time positioning optimizations 
+
+https://reviews.llvm.org/D152833
 
 ## Propeller - Link-time positioning optimizations
 
@@ -168,7 +196,10 @@ Precursor to Ext-TSP
 * How has PH's procedure placement algorithm been adapted to use weights for code layout passes that do not have access to profiling data - search source code for this
 * Why is the PH procedure graph undirected?
 * Are there more in depth algorithms for determining which basic blocks should be closest together, beyond counting edge executions?
-* Any updates for the algorithm 2 for PH BB placement based on modern branch predictors? Or is it still a good heuristic to reduce taken branches for the sake of the I-cache
+* Any updates for the algorithm 2 for PH BB placement based on modern branch predictors? Or is it still a good heuristic to reduce taken branches for the sake of the I-cache (Update: still seems to be true)
+* Any work done for finding ML based heuristics for procedure placement similar to ext-TSP for BB placement?
+* Does LLVM combine procedure inlining and procedure placement in any way, are there passes that cares about both at once? Does such a pass exist? Should they be done together?
+*
 
 
 
@@ -179,4 +210,5 @@ Precursor to Ext-TSP
 [4?] https://research.facebook.com/file/239900718045884/cgo2017-hfsort-final1.pdf C3
 [5?] https://dl.acm.org/doi/pdf/10.1145/3302516.3307358 Codestitcher
 [6?] https://arxiv.org/pdf/1809.04676 Improved Basic Block Reordering
+[?] https://arxiv.org/pdf/1807.06735 BOLT
 
