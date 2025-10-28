@@ -140,13 +140,16 @@ Notes:
 * Conditional or unconditional jump?
 * What was found?
 * Fallthroughs were still a great feature to optimize
-* But non fallthrough jump directions still matter, and there are important d
+* But non fallthrough jump directions still matter, and there are important differences in performance relating to their distances.
+* introduce new algorithm: Similar to the PH bottom up chaining algorithm, this new one creates chains of basic blocks. However, chains are merged differently. Chains are now merged with each other based on the ext-TSP heuristics, greedily. Include gif for this.
+* Introduce chain splitting during merging, to combat greedy short sightedness. Chain splitting now no longer merges the start of one chain to the end of another (like PH), instead the chains get split up and the BBs within the two merging chains can get rearranged to create the most optimal permutation (in regards to ML learned heuristic score)
+* (look into the other heuristics mentioned in the eval section)
+* performance benefits come largely from I chache miss reductions (expected)
+* For small benchmarks the gains are not so good. This optimization is good for big programs that have an instruction fetch bottleneck.
+* Is this still the state of the art? This algorithm was merged into LLVM around 2019
 
 
-
-
-
-## 2021 - _Extended TSP_
+## 2021 - _Extended TSP Improvements?_
 
 ## BOLT - Post link-time positioning optimizations 
 
@@ -198,8 +201,11 @@ https://reviews.llvm.org/D152833
 * Are there more in depth algorithms for determining which basic blocks should be closest together, beyond counting edge executions?
 * Any updates for the algorithm 2 for PH BB placement based on modern branch predictors? Or is it still a good heuristic to reduce taken branches for the sake of the I-cache (Update: still seems to be true)
 * Any work done for finding ML based heuristics for procedure placement similar to ext-TSP for BB placement?
-* Does LLVM combine procedure inlining and procedure placement in any way, are there passes that cares about both at once? Does such a pass exist? Should they be done together?
-*
+* Why is the bottom up approach to the BB PH TSP preferred over the top down one? The PH paper mentioned evaluating the bottom up one instead of the top down one because it performed slightly better. Is this still true considering recent upgrades to the algorithm? 
+* More recent papers that improve on the PH algorithms focus a lot on the location of code in the I-cache and across the pages. 
+* Can Ext-TSP work on inter-procedure block placement?
+* Does LLVM combine procedure inlining and procedure placement in any way, are there passes that cares about both at once? Does such a pass exist? Should they be done together? In the spirit of having a holistic view of code layout optimizations it would seem strange not to include inlining in PGO procedure placement passes / at link time.
+* 
 
 
 
