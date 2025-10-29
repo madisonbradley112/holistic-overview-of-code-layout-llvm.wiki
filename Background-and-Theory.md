@@ -115,12 +115,23 @@ Notes:
 * page size important: specifically 4KB page size (could this be altered), optimize within pages
 * Talk about huge pages
 
-** BOLT
+## 2018 - BOLT - Post link-time positioning optimizations
+* Static post link binary optimizer built on LLVM
+* Increased speedup over already highly optimized code
+* BOLT uses sample based profiling instead of instrumented profiling - reduces profiling cost
+* When to insert profile data? Can insert it early at IR level, or at the very end. BOLT argues that using profile data early in compilation is difficult because it is hard to map the profile data to the IR after various optimizations. The binary on the other hand is exactly what the profiler collected data on, operates after changes like inlining and loop unrolling etc.
+* Once again, looking to reduce I-cache occupancy. Uses low level information to make architecture 
+* For basic block reordering, Once again uses the heuristic of maximizing fallthroughs.
+* For procedure placement, introduces a new algorithm called HFSort using a weighted call graph from the profile data with the goal of placing functions that call each other often close together. Reduces instruction TLB misses.
+* Overall, wants to put the hot code close together.
+* Relies on last branch records from the hardware itself for a significant portion of the speedup.
 
 
 
 
 
+
+Dynamic layout changers?
 ## 2019 - _Codestitcher_
 * Skip maybe, not super related to LLVM
 
@@ -151,7 +162,7 @@ Notes:
 
 ## 2021 - _Extended TSP Improvements?_
 
-## BOLT - Post link-time positioning optimizations 
+
 
 https://reviews.llvm.org/D152833
 
@@ -205,7 +216,7 @@ https://reviews.llvm.org/D152833
 * More recent papers that improve on the PH algorithms focus a lot on the location of code in the I-cache and across the pages. 
 * Can Ext-TSP work on inter-procedure block placement?
 * Does LLVM combine procedure inlining and procedure placement in any way, are there passes that cares about both at once? Does such a pass exist? Should they be done together? In the spirit of having a holistic view of code layout optimizations it would seem strange not to include inlining in PGO procedure placement passes / at link time.
-* 
+* Are there further architectural components beyond the last branch records that could help collect better profile data for code layout?
 
 
 
