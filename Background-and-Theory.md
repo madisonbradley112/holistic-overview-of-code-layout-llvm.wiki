@@ -21,6 +21,8 @@ Code layout refers to the ordering of instructions within memory for a given pro
 
 * Intuition behind the PH algorithms? The intuition behind the PH algorithms is that frequently executed sections of code should be located close together in memory.
 
+* At some point early on mention that large applications with a lot of code get the greatest performance benefits from code layout transformations due to their stress on the instruction memory hierarchy and TLB/page system [].  
+
 * How do the PH algorithms follow the intuition? The PH paper introduces two prototypes for modifying code layout. The first prototype is a strategy for keeping procedures that have a caller-callee relationship physically close together. If one procedure calls another frequently, these two procedures should be physically close. The second prototype is related to basic block reordering. There are often segments of code that are executed very rarely sprinkled within a frequently executed segment of code. This rare segments can be moved far from the frequent segments.
 
 ## PH Procedure Positioning
@@ -65,14 +67,15 @@ For each procedure in program, do the following:
 1. Find the highest weighted edge in the weighted CFG. Join these two blocks together into a chain; note the direction of the edge matters, the parent node will be at the beginning of the chain, and the child node will be at the end of the chain.
 2. Find the next highest weighted edge in the weighted CFG. If the child node of this edge is connected to the end node of an existing chain, extend the original chain to include the new node. If the parent node of this edge is connected to the beginning of an existing chain, extend the original chain to include the new node. Else, create a separate chain.
 3. Repeat step 2 until all edges are processed. Some blocks may not be a part of any chain.
-4. The next part of this algorithm involves ordering the chains in the final code layout. Place the entry node chain first. 
-5. Referencing the motivation for this algorithm, chains should be placed in a way that minimizes the number of taken branches. For any node with two successors (a conditional branch), the chain including the block most frequently following the conditional branch should be placed before the chain with the block less commonly chosen by the condition. This is so the more commonly executed code is the fall-through after the conditional branch. The blocks composing each chain are placed next to each other in the same linear order they are in within the chain.
-6. Repeat the chain placing process in step 5 until all blocks have been placed.
-
 
 
 https://github.com/user-attachments/assets/f62e679c-5ad6-45f4-aa39-cba827d265f9
 
+4. The next part of this algorithm involves ordering the chains in the final code layout. Place the entry node chain first. 
+5. Referencing the motivation for this algorithm, chains should be placed in a way that minimizes the number of taken branches. For any node with two successors (a conditional branch), the chain including the block most frequently following the conditional branch should be placed before the chain with the block less commonly chosen by the condition. This is so the more commonly executed code is the fall-through after the conditional branch. The blocks composing each chain are placed next to each other in the same linear order they are in within the chain.
+6. Repeat the chain placing process in step 5 until all blocks have been placed.
+
+(Include animation for chain placements)
 
 
 Note that the algorithm cannot always satisfy all preferences. For example, in step X of the Gif ...
@@ -104,7 +107,7 @@ Notes:
    
 ## 2017 - _Call-Chain Clustering (C³)_
 * About massive programs, already heavily optimized code
-* In such massive code the sequential instructions can often be far apart spacially 
+* In such massive code the sequential instructions can often be far apart spatially 
 * Same I cache and TLB hit rate targets as previous
 * Looking at function placement
 * sample based profiling(?) perf?
@@ -122,7 +125,7 @@ Notes:
 * When to insert profile data? Can insert it early at IR level, or at the very end. BOLT argues that using profile data early in compilation is difficult because it is hard to map the profile data to the IR after various optimizations. The binary on the other hand is exactly what the profiler collected data on, operates after changes like inlining and loop unrolling etc.
 * Once again, looking to reduce I-cache occupancy. Uses low level information to make architecture 
 * For basic block reordering, Once again uses the heuristic of maximizing fallthroughs.
-* For procedure placement, introduces a new algorithm called HFSort using a weighted call graph from the profile data with the goal of placing functions that call each other often close together. Reduces instruction TLB misses.
+* For procedure placement uses a weighted call graph from the profile data with the goal of placing functions that call each other often close together. Reduces instruction TLB misses.
 * Overall, wants to put the hot code close together.
 * Relies on last branch records from the hardware itself for a significant portion of the speedup.
 
@@ -166,7 +169,10 @@ Dynamic layout changers?
 
 https://reviews.llvm.org/D152833
 
-## Propeller - Link-time positioning optimizations
+## 2023 - Propeller: Link-time positioning optimizations
+
+
+
 
 
 ### Differences in Target Architecture 
