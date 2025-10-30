@@ -128,6 +128,7 @@ Notes:
 * For procedure placement uses a weighted call graph from the profile data with the goal of placing functions that call each other often close together. Reduces instruction TLB misses.
 * Overall, wants to put the hot code close together.
 * Relies on last branch records from the hardware itself for a significant portion of the speedup.
+* rely on disassembly, so optimizer can rewrite the assembly
 
 
 
@@ -169,7 +170,21 @@ Dynamic layout changers?
 
 https://reviews.llvm.org/D152833
 
-## 2023 - Propeller: Link-time positioning optimizations
+## 2023 - Propeller: Link-time positioning optimizations 
+* BOLT's assembly reordering is fragile? inexact for CISC? what about RISC where instructions are the same length
+* BOLT takes a lot of time, takes a lot of memory
+* instead of disassembling and rewriting, propeller does profile guiding relinking, built for distribution
+* Relinking happens in 4 stages,
+* 1. compile code with standard optimizations
+* 2. when binary code in generated, also generates a BB address map: lookup table stored in elf section of the file, links hardware profile information (mem addresses) to the basic blocks. Binary size is larger, but does not affect runtime performance
+* Collect profile information, such as LBRs again, function calls, and use address map to link the hardware profile data to the blocks, and how often they are executed. (But how does it actually collect this data?)
+* Uses the ext-tsp algorithm to optimize ordering of basic blocks. (Is this used for procedure placement as well?'
+* 4. Hot cold splitting. A lot of code is cold code. Then propeller only modifies hot object files, getting rebuilt in parallel.
+* Then re link the hot and cold code, propeller modifies compiler to break down functions into basic block sections, so linker is able to reorder blocks with fine granularity, without directly modifying assembly code.
+* Any new optimizations? Function splitting. Can move cold functions out of the way... I TLB will have less misses (40% less?) . Old LLVM splitting techniques require extra function calls to jump to the cold code. Propeller avoids adding these function calls somehow... 
+* Can move blocks INTERPROCEDURALLY. 
+* Propeller tries to combine as many basic blocks into a section as possible
+* Performance similar to BOLT, but propeller is stable and reliable, used on many google cores.
 
 
 
@@ -223,6 +238,7 @@ https://reviews.llvm.org/D152833
 * Can Ext-TSP work on inter-procedure block placement?
 * Does LLVM combine procedure inlining and procedure placement in any way, are there passes that cares about both at once? Does such a pass exist? Should they be done together? In the spirit of having a holistic view of code layout optimizations it would seem strange not to include inlining in PGO procedure placement passes / at link time.
 * Are there further architectural components beyond the last branch records that could help collect better profile data for code layout?
+* PGO VS LTO
 
 
 
