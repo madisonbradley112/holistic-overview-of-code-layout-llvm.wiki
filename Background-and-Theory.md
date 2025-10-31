@@ -171,9 +171,10 @@ Dynamic layout changers?
 https://reviews.llvm.org/D152833
 
 ## 2023 - Propeller: Link-time positioning optimizations 
+* Post link optimizations only recently cared about after realizing that "the injection of profiles" can yield significant performance improvements
 * BOLT's assembly reordering is fragile? inexact for CISC? what about RISC where instructions are the same length
-* BOLT takes a lot of time, takes a lot of memory
-* instead of disassembling and rewriting, propeller does profile guiding relinking, built for distribution
+* BOLT takes a lot of time, takes a lot of memory. It faces scaling challenges, and has a monolithic design (monolithic?)
+* instead of disassembling and rewriting, propeller does profile guiding relinking, built for distribution - a "Relinking optimizer" for warehouse scale workloads
 * Relinking happens in 4 stages,
 * 1. compile code with standard optimizations
 * 2. when binary code in generated, also generates a BB address map: lookup table stored in elf section of the file, links hardware profile information (mem addresses) to the basic blocks. Binary size is larger, but does not affect runtime performance
@@ -185,6 +186,8 @@ https://reviews.llvm.org/D152833
 * Can move blocks INTERPROCEDURALLY. 
 * Propeller tries to combine as many basic blocks into a section as possible
 * Performance similar to BOLT, but propeller is stable and reliable, used on many google cores.
+
+
 
 
 
@@ -250,4 +253,5 @@ https://reviews.llvm.org/D152833
 [5?] https://dl.acm.org/doi/pdf/10.1145/3302516.3307358 Codestitcher
 [6?] https://arxiv.org/pdf/1809.04676 Improved Basic Block Reordering
 [?] https://arxiv.org/pdf/1807.06735 BOLT
+[?] https://arxiv.org/pdf/2211.09285 Optimizing Function Layout for Mobile Applications (Remove this probably)
 
