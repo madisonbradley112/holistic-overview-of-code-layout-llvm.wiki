@@ -43,7 +43,6 @@ Note that when coalescing nodes where one or multiple are the results of previou
 https://github.com/user-attachments/assets/22320302-e344-486d-82a4-e3b55aaea245
 
 
-
 The linker's job is to take the sorted list of procedures produced by the above algorithm and position the procedures accordingly.
 
 ### PH Basic Block Positioning
@@ -58,8 +57,6 @@ For each procedure in program, do the following:
 3. Repeat step 2 until all successors of the current block have been placed already. 
 4. From the remaining unplaced blocks, place the one with the highest weighted connection to any previously placed block.
 5. Algorithm ends once all blocks have been placed.
-
-[insert gif]
 
 Steps for Bottom-up Algorithm:
 Note that a motivation behind this algorithm is to reduce the number of taken branches, thereby increasing the number of block fall-throughs, leading to better I-cache locality and matching the branch predictor preference to not take forward branches. (Modern work has investigated if this heuristic is still optimal based on the complexity of modern branch predictors such as TAGE, modern cache design, and modern prefetchers [6?].)
@@ -79,6 +76,32 @@ https://github.com/user-attachments/assets/f62e679c-5ad6-45f4-aa39-cba827d265f9
 
 
 Note that the algorithm cannot always satisfy all preferences. For example, in step X of the Gif ...
+
+
+1997 - _Cache line coloring
+
+Notes:
+
+*Instead of greedy (in regards to function calling frequency) approach like PH, cache colouring places code based on heuristics such as conflict misses. Outperforms PH by an average of 17%.
+*  If program's working set is too large, cache may thrash.
+* This paper focuses on conflict misses, where code segments/procedures have addresses that conflict in cache. Instruction cache is often directly mapped or low associativity for access speed. 
+* Main idea is that if two procedures are located near each other in memory, then their cache lines are often near to each other, and unlikely to overap(?)
+* Flaw of PH is that it is cache unaware, greedy in terms of the weighted call graph.
+* PH may create a very long chain, that is larger than the size of the cache. If procedure cache addresses loop around within the chain, they may cause a frequently occuring conflict miss.
+* Are procedure A and B compatible in the cache?
+* Every cache line is given a unique colour. 
+* Algorithm can keep track of the colours that each function is being placed in
+* unavailable set contains cache colours that are neighbors of the current node in the call graph. Only contaiins already processed edges. Therefore algorithm prioritizes the reduction of conflicts in high traffic edges first. (Want highly weighted call edges to not conflict with their neighbors in the call graph)
+* Partitions edges into popular and upopular edges
+* Popular nodes and edges should be mapped without conflict first. Others are less important to map optimally. A large amount of the call graph has small edges.
+* Unpopular procedures are used as fillers for the cache space.
+* Algorithm merges popular nodes together. Each procedure needs a particular number of sequential colours, based on the procedure's size.
+* Colours of merged procedure nodes are combined in the unavailable set.
+* Uses a distance to procedure % cache size value to determine how to combine two merged nodes (Which should go first)
+* This algorithm cares about the procedure size, PH does not.
+* The algorithm places potentially cold code in between hot functions in order to reduce cache misses.
+* The algorithm is good for directly mapped I-caches, but may not be as helpful for modern I caches that have higher associativity. 
+
 
 
 
@@ -137,7 +160,7 @@ Notes:
 
 Dynamic layout changers?
 ## 2019 - _Codestitcher_
-* Skip maybe, not super related to LLVM
+
 
 
 ## 2020 - _Improved Basic Block Reordering_ 
