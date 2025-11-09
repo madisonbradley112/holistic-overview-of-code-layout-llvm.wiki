@@ -101,9 +101,12 @@ Notes:
 * This algorithm cares about the procedure size, PH does not.
 * The algorithm places potentially cold code in between hot functions in order to reduce cache misses.
 * The algorithm is good for directly mapped I-caches, but may not be as helpful for modern I caches that have higher associativity. 
-
-
-
+* A warning about using code layout algorithms that are not cache aware.
+* More stable than PH due to their optimization objective
+* Can algorithm be extended to higher associative cache? Yes, can add another dimension to the colours, colours can now be the total number of sets.
+* Unavailable set needs to know how many blocks are using each cache set. 
+* This algorithm works well with optimizations like BB reordering because if hot blocks within a procedure are placed together, then this shrinks the hot path within the procedure and shrinks the footprint of the procedure
+* procedure splitting can help reduce the footprint of the large procedure by easing up the constraints, if calls to different neighbors are split accross multiple smaller procedures.
 
 ## 1997 - _Temporal-ordering placement_
 
@@ -160,6 +163,16 @@ Notes:
 
 Dynamic layout changers?
 ## 2019 - _Codestitcher_
+* Prefetcher can be pretty bad by filling cache with useless next line fetches
+* PH too course grained of a heuristic, can't optimize within procedures, need to break A down into many paths so exits of A can be next to entries of B (caller with different callees)
+* operates on BB level interprocedurally, can split procedures into parts and interwoven with callee functions
+* At the time, best function reordering in LLVM PGO was C3.
+* Really good for large pages (layout and page size are highly linked)
+* Modern processors keep changing their static branch predictor behaviour. Therefore modern code layout should focus on code locality over branch predictor behaviour
+* Massive link time (approx 5x longet to build)
+* however their prototype might be really slow, what if it is integrated into LLVM's linker (lld)
+
+ 
 
 
 
