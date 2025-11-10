@@ -80,40 +80,22 @@ Note that the algorithm cannot always satisfy all preferences. For example, in s
 Overall, the PH algorithms for both basic block reordering and function placement paves the way for all the work that follows, leading up to the modern day code layout algorithms used in LLVM.
 
 
-1997 - _Cache line coloring
+###1997 - _Cache line coloring
 
-Following Pettis and Hansen's foundational algorithms, many future works have been introduced that improve them. One of these improvements is from the paper _Efficient Procedure Mapping Using Cache Line Coloring_ by Hashemi et al. This work builds upon the PH procedure placement algorithm by making it cache conflict aware. A cache conflict occurs when two instructions at addresses in physical memory map to the same cache line in the instruction cache. This is particularly bad for direct-mapped instruction caches, which was common at this time in CPU architecture. A problem that Hashemi et al. identified with the PH procedure layout algorithm is that it was not aware of the size and type of instruction cache. The PH algorithm may place hot procedures close together in memory; however, based on their physical addresses they could conflict with each other in the cache. This can happen when the procedure placement chain becomes too large, or if there are very large procedures within a chain that spread the procedure's code across many cache lines, thereby increasing the likelihood of its most frequently called neighbors' cache addresses looping around and conflicting with the big procedure. These conflict misses can be detrimental to program performance, especially when performance is bottlenecked by the early pipeline stages of instruction fetching.
+Following Pettis and Hansen's foundational algorithms, many future works have been introduced that improve them. One of these improvements is from the paper _Efficient Procedure Mapping Using Cache Line Coloring_ [2] by Hashemi et al. This work builds upon the PH procedure placement algorithm by making it cache conflict aware. A cache conflict occurs when two instructions at addresses in physical memory map to the same cache line in the instruction cache. This is particularly bad for direct-mapped instruction caches, which was common at this time in CPU architecture. A problem that Hashemi et al. identified with the PH procedure layout algorithm is that it was not aware of the size and type of instruction cache. The PH algorithm may place hot procedures close together in memory; however, based on their physical addresses they could conflict with each other in the cache. This can happen when the procedure placement chain becomes too large, or if there are very large procedures within a chain that spread the procedure's code across many cache lines, thereby increasing the likelihood of its most frequently called neighbors' cache addresses looping around and conflicting with the big procedure. These conflict misses can be detrimental to program performance, especially when performance is bottlenecked by the early pipeline stages of instruction fetching. The PH method also does not consider the size of each procedure like this method does.
 
-This algorithm primarily focuses on the compatibility of two procedures regarding the I-cache.
+This algorithm primarily focuses on the compatibility of two procedures regarding the I-cache; it specifically wants to reduce "first-generation" cache conflict misses, meaning immediate parent-child relationships in the graph should not conflict. An overview of this algorithm adapted from _Efficient Procedure Mapping Using Cache Line Coloring_ [2] for a direct mapped cache is the following:
 
+1. Each cache line is assigned a unique colour. The amount of colours used is proportional to the size of the I-cache.
+2. Similar to the PH procedure placement algorithm, profile data is collected for a program in order to build a weighted call graph.
+3. The procedures in the call graph are split into "popular" and "unpopular" procedures. Popular procedures have high call frequency, and are tightly connected in the call graph. Unpopular procedures are the opposite.
+4. Popular edges are sorting in descending order of weight. 
+5. Popular procedures are now mapped to memory locations, in decreasing order of edge weight. For each procedure, the algorithm records its size (in units of cache lines required to hold the procedure), its cache colours, and its unavailable set of colours. The unavailable set is the set of all colours that are used by any already mapped immediate parents and children in the call graph. 
+6. During procedure mapping, if the next edge connects two procedures that both have not been mapped yet, these nodes can be merged into a single node and placed next to each-other in memory, and are assigned cache colours. If the next edge connects two procedures that are both part of separate compound nodes, they are concatenated into a larger compound node. During the concatenation process, the algorithm makes sure that the two procedures do not conflict. If the colours used by both nodes overlap, they must be shifted apart, leaving a gap in the memory layout. If the next edge connects an unmapped procedure with a procedure in a compound node, they are similarly concatenated. The unavailable set becomes important once the algorithm needs to map edges that connect two procedures that are a part of the same compound node. The algorithm checks if the two procedures' assigned colours overlap; if so, the algorithm moves one of the procedures away, constrained to not be placed in any colour included in its unavailable set. This creates a gap between the conflicting procedures. Sometimes the colour constraints for a procedure cannot be satisfied, based on the size of the procedure, and which and how large its direct neighbors are. 
+7. Unpopular procedures are used to fill the gaps created by after placing the popular edges in memory, interleaving hot cold and cold code within a procedure.
 
-Notes:
+Overall, this work aims to modify the PH method by making the procedure placement algorithm cache-aware. The PH greedy chain-merging method can become unstable if the merged chain exceeds the cache capacity, undermining the effectiveness of the original "closest is best" strategy. The algorithm can also be extended to caches with higher associativity. The paper also mentions that this algorithm works well with intraprocedural basic block ordering techniques and hot-cold procedure splitting, because if a procedure's hot code can either be condensed together within a procedure, or if the cold code can be outright moved out of a procedure, then the number of cache colours a procedure needs can be reduced, improving the focus of the colouring algorithm. This work also highlights the direction of code layout research at the time, where layout heuristics started to move in the direction of being more coupled to the underlying hardware. 
 
-*Instead of greedy (in regards to function calling frequency) approach like PH, cache colouring places code based on heuristics such as conflict misses. Outperforms PH by an average of 17%.
-*  If program's working set is too large, cache may thrash.
-* This paper focuses on conflict misses, where code segments/procedures have addresses that conflict in cache. Instruction cache is often directly mapped or low associativity for access speed. 
-* Main idea is that if two procedures are located near each other in memory, then their cache lines are often near to each other, and unlikely to overap(?)
-* Flaw of PH is that it is cache unaware, greedy in terms of the weighted call graph.
-* PH may create a very long chain, that is larger than the size of the cache. If procedure cache addresses loop around within the chain, they may cause a frequently occuring conflict miss.
-* Are procedure A and B compatible in the cache?
-* Every cache line is given a unique colour. 
-* Algorithm can keep track of the colours that each function is being placed in
-* unavailable set contains cache colours that are neighbors of the current node in the call graph. Only contaiins already processed edges. Therefore algorithm prioritizes the reduction of conflicts in high traffic edges first. (Want highly weighted call edges to not conflict with their neighbors in the call graph)
-* Partitions edges into popular and upopular edges
-* Popular nodes and edges should be mapped without conflict first. Others are less important to map optimally. A large amount of the call graph has small edges.
-* Unpopular procedures are used as fillers for the cache space.
-* Algorithm merges popular nodes together. Each procedure needs a particular number of sequential colours, based on the procedure's size.
-* Colours of merged procedure nodes are combined in the unavailable set.
-* Uses a distance to procedure % cache size value to determine how to combine two merged nodes (Which should go first)
-* This algorithm cares about the procedure size, PH does not.
-* The algorithm places potentially cold code in between hot functions in order to reduce cache misses.
-* The algorithm is good for directly mapped I-caches, but may not be as helpful for modern I caches that have higher associativity. 
-* A warning about using code layout algorithms that are not cache aware.
-* More stable than PH due to their optimization objective
-* Can algorithm be extended to higher associative cache? Yes, can add another dimension to the colours, colours can now be the total number of sets.
-* Unavailable set needs to know how many blocks are using each cache set. 
-* This algorithm works well with optimizations like BB reordering because if hot blocks within a procedure are placed together, then this shrinks the hot path within the procedure and shrinks the footprint of the procedure
-* procedure splitting can help reduce the footprint of the large procedure by easing up the constraints, if calls to different neighbors are split accross multiple smaller procedures.
 
 ## 1997 - _Temporal-ordering placement_
 
@@ -137,6 +119,8 @@ Notes:
 * Combines a spacial locality method (heuristic) into the above algorithm
 * Focus only on some procedures, because only a portion of total procedure relationships have cache conflict issues. 
 * JIT dynamic relocation mentioned
+
+Something interesting to note is that most modern procedure placement algorithms do not focus directly on reducing cache conflicts. This is likely because modern instruction caches have higher associativity, which reduces the risk of conflict misses for frequently executed neighbor functions. Modern instruction prefetchers may also make static cache analysis more difficult.  Likely due to this increased associativity, modern heuristics value procedure locality over reducing cache conflicts to the point where cache conflicts no longer even factor into the cost functions used. Neither this method nor the cache coloring method appear to be directly integrated in any of LLVM's code layout passes today.
    
 ## 2017 - _Call-Chain Clustering (C³)_
 * About massive programs, already heavily optimized code
