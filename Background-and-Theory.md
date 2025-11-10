@@ -179,6 +179,21 @@ Dynamic layout changers?
 ## 2020 - _Improved Basic Block Reordering_ 
 * Intro to Ext-TSP 
 * Traditional methods was a version of TSP (including PH), centered on maximizing fallthrough branches
+* Specifically looks into PGO toolchain
+* PGO can give approx 15% increase in performance, largely coming from code layout optimizations
+* similar to prev paper, focuses on i cache and i TLB (virtual -> physical mappings for instructions)
+* hardware is hard to predict, often proprietary. An algorithm focusing on only one component of system (i cache) problems could occur in another component (branch pred)
+* State of the art algorithms was to maximize fallthroughs (From PH).
+* Solving the weighted execution graph for BB ordering is mathematically similar to the TSP. Computationally hard.
+* Existing heuristics attempted to maximize fallthroughs, without being optimal.
+* Usually min cost flow solution (graph correcting) is done on noisy profile data. This paper does not do this, to make sure cold blocks remain cold, not mistakenly shifted to becoming a hot block. This method does not force the theoretical flow conservation.
+* Features:
+* jump length: shorter jumps are better. >64 bytes likely lands in same cache line.
+* branch direction: predictors often say backwards taken, fwd not taken.
+* Type of branch: conditional or unconditional? unconditional jumps are easier that conditional.
+* Combine these features into a cost formula. ML learns coefficients for this cost function
+* checked correlations/ predicatability comparing old tsp score and new one.
+* Therefore use ML to figure out a solution that "parameterizes" the CPU components. Humans may not be very good at learning the best cost function.
 * TSP not aware of cache and processor extra info 
 * This paper is looking into a similar thing to the 1997 temporal ordering paper, that the location of the code in the cache matters. The previous paper focused on procedure placement, this one on basic block placement.
 * TSP may put blocks in suboptimal cache line location ( a hot path could be spread over multiple cache lines)
