@@ -211,8 +211,8 @@ Dynamic layout changers?
 * Introduce chain splitting during merging, to combat greedy short sightedness. Chain splitting now no longer merges the start of one chain to the end of another (like PH), instead the chains get split up and the BBs within the two merging chains can get rearranged to create the most optimal permutation (in regards to ML learned heuristic score)
 * (look into the other heuristics mentioned in the eval section)
 * performance benefits come largely from I chache miss reductions (expected)
-* For small benchmarks the gains are not so good. This optimization is good for big programs that have an instruction fetch bottleneck.
-* Is this still the state of the art? This algorithm was merged into LLVM around 2019
+* For small benchmarks the gains are not so good. This optimization is good for big programs that have an instruction fetch bottleneck. If a program does not have front end instruction fetch bottlenecks, may not be so good (not good on SPEC)
+* Is this still the state of the art? This algorithm was merged into LLVM around 2019. What about codestitcher? they came out at around the same time.
 
 
 ## 2021 - _Extended TSP Improvements?_
