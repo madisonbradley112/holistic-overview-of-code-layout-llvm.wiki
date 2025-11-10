@@ -1,6 +1,6 @@
 # buildModuleSimplificationPipeline
 
-**Builds the LLVM module simplification and canonicalization sub-pipeline included in the default module optimization pipelines (including O1, O2, O3, but not O0 due to being specific to optimization). It does not destroy semantic information, and may be repeatedly run on a module without consequence. This pipeline does perform some simplifications that may be permanent. [[1]](#1)**
+**Builds the LLVM module simplification and canonicalization sub-pipeline included in the default module optimization pipelines (including O1, O2, O3, but not O0 due to being specific to optimization). It does not destroy semantic information, and may be repeatedly run on a module without consequence. This pipeline does perform some simplifications that may be permanent [[1]](#1). **
 
 | Subpipeline: if (PGOOpt && PGOOpt->PseudoProbeForProfiling && [Phase](https://llvm.org/doxygen/AArch64FalkorHWPFFix_8cpp.html#a780618ccf661aebc12f8d991d294c950) != [ThinOrFullLTOPhase::ThinLTOPostLink](https://llvm.org/doxygen/namespacellvm.html#a5d737fb4258bb27586a1bffd557fbb49a5c0973ae3fdda34daff394f30f81f19b)) |
 | ------------------------------------------------------------ |

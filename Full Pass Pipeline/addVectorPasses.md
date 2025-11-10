@@ -1,6 +1,6 @@
 # addVectorPasses
 
-**Adds vector-related passes to the optimization pipelines (eg. loop vectorization).**
+**Helper function to add vector-related passes to the optimization pipelines (eg. loop vectorization) [[1]](#1).**
 
 - FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([LoopVectorizePass](https://llvm.org/doxygen/structllvm_1_1LoopVectorizePass.html)([LoopVectorizeOptions](https://llvm.org/doxygen/structllvm_1_1LoopVectorizeOptions.html)(!PTO.[LoopInterleaving](https://llvm.org/doxygen/classllvm_1_1PipelineTuningOptions.html#aca24b802a8802101b5f43ca52ae51c54), !PTO.[LoopVectorization](https://llvm.org/doxygen/classllvm_1_1PipelineTuningOptions.html#af94d30491218ab25314dbff8123a9de7))));
 - FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([InferAlignmentPass](https://llvm.org/doxygen/structllvm_1_1InferAlignmentPass.html)());
@@ -32,4 +32,49 @@
 | ExtraPasses.[addPass](https://llvm.org/doxygen/classllvm_1_1ExtraFunctionPassManager.html#a5b88d11caabf501d62f1acdb5a4f5377)(SimplifyCFGPass(SimplifyCFGOptions().convertSwitchRangeToICmp(true))); |
 | ExtraPasses.[addPass](https://llvm.org/doxygen/classllvm_1_1ExtraFunctionPassManager.html#a5b88d11caabf501d62f1acdb5a4f5377)(InstCombinePass()); |
 | FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(std::move(ExtraPasses)); |
-| FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(SimplifyCFGPass(SimplifyCFGOptions().forwardSwitchCondToPhi(true).convertSwitchRangeToICmp(true).convertSwitchToArithmetic(true).convertSwitchToLookupTable(true).needCanonicalLoops(false).hoistCommonInsts(true).sinkCommonInsts(true))); |
+
+- FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(SimplifyCFGPass(SimplifyCFGOptions().forwardSwitchCondToPhi(true).convertSwitchRangeToICmp(true).convertSwitchToArithmetic(true).convertSwitchToLookupTable(true).needCanonicalLoops(false).hoistCommonInsts(true).sinkCommonInsts(true)));
+
+| Subpipeline: if (IsFullLTO)                                  |
+| ------------------------------------------------------------ |
+| FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(SCCPPass()); |
+| FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(InstCombinePass()); |
+| FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(BDCEPass()); |
+
+| Subpipeline: if (PTO.SLPVectorization)                       |
+| ------------------------------------------------------------ |
+| FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(SLPVectorizerPass()); |
+
+| Subpipeline: if (PTO.SLPVectorization && Level.getSpeedupLevel() > 1 && ExtraVectorizerPasses) |
+| ------------------------------------------------------------ |
+| FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(EarlyCSEPass()); |
+
+- FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(VectorCombinePass());
+
+| Subpipeline: if (!IsFullLTO)                                 |
+| ------------------------------------------------------------ |
+| FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(InstCombinePass()); |
+
+| Subpipeline: if (!IsFullLTO && EnableUnrollAndJam && PTO.LoopUnrolling) |
+| ------------------------------------------------------------ |
+| FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([createFunctionToLoopPassAdaptor](https://llvm.org/doxygen/namespacellvm.html#a6c27222501efb9d318bb4d9ab78b0bd9)(LoopUnrollAndJamPass([Level](https://llvm.org/doxygen/namespacellvm_1_1PICLevel.html#a66ddbf1bb21f90ddc44260d1ca677b6b).getSpeedupLevel()))); |
+
+| Subpipeline: if (!IsFullLTO)                                 |
+| ------------------------------------------------------------ |
+| FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(LoopUnrollPass(LoopUnrollOptions([Level](https://llvm.org/doxygen/namespacellvm_1_1PICLevel.html#a66ddbf1bb21f90ddc44260d1ca677b6b).getSpeedupLevel(), /*OnlyWhenForced=*/!PTO.LoopUnrolling,PTO.ForgetAllSCEVInLoopUnroll))); |
+| FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(WarnMissedTransformationsPass()); |
+| FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(SROAPass([SROAOptions::PreserveCFG](https://llvm.org/doxygen/namespacellvm.html#af4e437674a39417056e3028415053139a83b74c73aa3a3ef410382d9d1b4298a7))); |
+
+- FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(InferAlignmentPass());
+- FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(InstCombinePass());
+- FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([createFunctionToLoopPassAdaptor](https://llvm.org/doxygen/namespacellvm.html#a6c27222501efb9d318bb4d9ab78b0bd9)(LICMPass(PTO.LicmMssaOptCap, PTO.LicmMssaNoAccForPromotionCap,/*AllowSpeculation=*/true),/*UseMemorySSA=*/true));
+- FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(AlignmentFromAssumptionsPass());
+
+**End of addVectorPasses Helper Function**
+
+
+
+## References
+
+[1] [https://llvm.org/doxygen/PassBuilderPipelines_8cpp_source.html#l01300](#1)
+

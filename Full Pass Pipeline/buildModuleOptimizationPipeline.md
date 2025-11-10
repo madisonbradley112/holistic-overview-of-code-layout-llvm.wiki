@@ -1,6 +1,6 @@
 # buildModuleOptimizationPipeline
 
-**Builds the LLVM module optimization sub-pipeline included in the default module optimization pipelines (including O1, O2, O3, but not O0 due to being specific to optimization). It hosts information-destroying transformations, and cannot be repeatedly run on a module without leading to significantly increased code size or significantly reduced code growth. [[1]](#21)**
+**Builds the LLVM module optimization sub-pipeline included in the default module optimization pipelines (including O1, O2, O3, but not O0 due to being specific to optimization). It hosts information-destroying transformations, and cannot be repeatedly run on a module without leading to significantly increased code size or significantly reduced code growth [[1]](#1).**
 
 | Subpipeline: if (RunPartialInlining)                         |
 | ------------------------------------------------------------ |

@@ -1,6 +1,6 @@
 # buildLTODefaultPipeline
 
-**I believe this pipeline is unused in the current version of LLVM, as there are no references to it. [[1]](#1)**
+**I believe this pipeline is unused in the current version of LLVM, as there are no references to it [[1]](#1)**.
 
 - [invokeFullLinkTimeOptimizationEarlyEPCallbacks](https://llvm.org/doxygen/classllvm_1_1PassBuilder.html#ad3a19c4dfd315d77ffb14a769cf583af)(MPM, Level);
 
@@ -179,7 +179,7 @@
 
 ## References
 
-[1] https://llvm.org/doxygen/classllvm_1_1PassBuilder.html#ab319565ffed9e4cb2aff1aa78847ec2d
+[1] [https://llvm.org/doxygen/classllvm_1_1PassBuilder.html#ab319565ffed9e4cb2aff1aa78847ec2d](#1)
 
 
 

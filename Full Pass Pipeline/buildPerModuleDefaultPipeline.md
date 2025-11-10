@@ -1,6 +1,6 @@
 # buildPerModuleDefaultPipeline
 
-**Builds the default optimization pipeline. Does not include LTO, only per-module optimizations. Corresponds to -O1, O2, O3. [[1]](#1)**
+**Builds the default optimization pipeline. Does not include LTO, only per-module optimizations. Corresponds to -O1, O2, O3  [[1]](#1).**
 
 | Subpipeline: if (Level == [OptimizationLevel::O0](https://llvm.org/doxygen/classllvm_1_1OptimizationLevel.html#a6ca9e4f5478a77fa91fc56e1f1f6ba24)) |
 | ------------------------------------------------------------ |
