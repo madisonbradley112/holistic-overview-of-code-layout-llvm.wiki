@@ -1,7 +1,11 @@
-* Key code layout passes
+# [[Home]]
+
+# [[Background and Theory]]
+
+# Key code layout passes
 
 
-* Pass Sub-Pipelines
+# Pass sub-pipelines
    * [[buildO1FunctionSimplificationPipeline]]
    * [[buildFunctionSimplificationPipeline]]
    * [[buildInlinerPipeline]]
