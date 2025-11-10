@@ -77,8 +77,15 @@ https://github.com/user-attachments/assets/f62e679c-5ad6-45f4-aa39-cba827d265f9
 
 Note that the algorithm cannot always satisfy all preferences. For example, in step X of the Gif ...
 
+Overall, the PH algorithms for both basic block reordering and function placement paves the way for all the work that follows, leading up to the modern day code layout algorithms used in LLVM.
+
 
 1997 - _Cache line coloring
+
+Following Pettis and Hansen's foundational algorithms, many future works have been introduced that improve them. One of these improvements is from the paper _Efficient Procedure Mapping Using Cache Line Coloring_ by Hashemi et al. This work builds upon the PH procedure placement algorithm by making it cache conflict aware. A cache conflict occurs when two instructions at addresses in physical memory map to the same cache line in the instruction cache. This is particularly bad for direct-mapped instruction caches, which was common at this time in CPU architecture. A problem that Hashemi et al. identified with the PH procedure layout algorithm is that it was not aware of the size and type of instruction cache. The PH algorithm may place hot procedures close together in memory; however, based on their physical addresses they could conflict with each other in the cache. This can happen when the procedure placement chain becomes too large, or if there are very large procedures within a chain that spread the procedure's code across many cache lines, thereby increasing the likelihood of its most frequently called neighbors' cache addresses looping around and conflicting with the big procedure. These conflict misses can be detrimental to program performance, especially when performance is bottlenecked by the early pipeline stages of instruction fetching.
+
+This algorithm primarily focuses on the compatibility of two procedures regarding the I-cache.
+
 
 Notes:
 
@@ -146,12 +153,22 @@ Notes:
 
 ## 2018 - BOLT - Post link-time positioning optimizations
 * Static post link binary optimizer built on LLVM
+* Previously, the thought was that using profile data early is ideal.
+* Huge warehouse scale applications are frontend-bound. Performance bottlenecks occurred at instruction cache level.
+* PGO methods used sampling and built-in hardware counters to get profile data, without needing to instrument code. BOLT builds on this. Some other methods inject profile data early at the IR stage, which can help early optimizations. However, mapping hardware counter data to early IR can be inaccurate. BOLT's mapping is much more accurate for low level optimizations.
+* Original ideas thought early profile usage is very important for optimizations like function inlining. However, the accuracy benefits for code layout are significant. Hard to map from highly optimized code back to IR.
 * Increased speedup over already highly optimized code
 * BOLT uses sample based profiling instead of instrumented profiling - reduces profiling cost
 * When to insert profile data? Can insert it early at IR level, or at the very end. BOLT argues that using profile data early in compilation is difficult because it is hard to map the profile data to the IR after various optimizations. The binary on the other hand is exactly what the profiler collected data on, operates after changes like inlining and loop unrolling etc.
 * Once again, looking to reduce I-cache occupancy. Uses low level information to make architecture 
 * For basic block reordering, Once again uses the heuristic of maximizing fallthroughs.
+* Needs linker relocation info
+*HFSort state of the art here?
+
+
+
 * For procedure placement uses a weighted call graph from the profile data with the goal of placing functions that call each other often close together. Reduces instruction TLB misses.
+* Uses HFSort
 * Overall, wants to put the hot code close together.
 * Relies on last branch records from the hardware itself for a significant portion of the speedup.
 * rely on disassembly, so optimizer can rewrite the assembly
@@ -212,7 +229,7 @@ Dynamic layout changers?
 * (look into the other heuristics mentioned in the eval section)
 * performance benefits come largely from I chache miss reductions (expected)
 * For small benchmarks the gains are not so good. This optimization is good for big programs that have an instruction fetch bottleneck. If a program does not have front end instruction fetch bottlenecks, may not be so good (not good on SPEC)
-* Is this still the state of the art? This algorithm was merged into LLVM around 2019. What about codestitcher? they came out at around the same time.
+* Is this still the state of the art? This algorithm was merged into LLVM around 2019, as the paper recommended while more semantics are available (applied earlier in the compiler process, compared to post link in BOLT) What about codestitcher? they came out at around the same time.
 
 
 ## 2021 - _Extended TSP Improvements?_
@@ -222,10 +239,12 @@ Dynamic layout changers?
 https://reviews.llvm.org/D152833
 
 ## 2023 - Propeller: Link-time positioning optimizations 
+* warehouse scale applications would heavily benefit from parallelized builds. BOLT's disassembly is not parallelizable.
 * Post link optimizations only recently cared about after realizing that "the injection of profiles" can yield significant performance improvements
 * BOLT's assembly reordering is fragile? inexact for CISC? what about RISC where instructions are the same length
-* BOLT takes a lot of time, takes a lot of memory. It faces scaling challenges, and has a monolithic design (monolithic?)
+* BOLT takes a lot of time, takes a lot of memory. It faces scaling challenges, and the disassembly may be messy and risky, which is incompatible with large warehouse applications.
 * instead of disassembling and rewriting, propeller does profile guiding relinking, built for distribution - a "Relinking optimizer" for warehouse scale workloads
+* (a lot of inlining happens at link time, when other libraries are identified)
 * Relinking happens in 4 stages,
 * 1. compile code with standard optimizations
 * 2. when binary code in generated, also generates a BB address map: lookup table stored in elf section of the file, links hardware profile information (mem addresses) to the basic blocks. Binary size is larger, but does not affect runtime performance
@@ -237,10 +256,11 @@ https://reviews.llvm.org/D152833
 * Can move blocks INTERPROCEDURALLY. 
 * Propeller tries to combine as many basic blocks into a section as possible
 * Performance similar to BOLT, but propeller is stable and reliable, used on many google cores.
+* Basic block sections for hot cold splitting is very good. Can a similar idea be done earlier in the compilation chain?
 
 
 
-
+## 2023 - CDSort / CDSplit
 
 
 
@@ -298,6 +318,7 @@ https://reviews.llvm.org/D152833
 
 ### Temporary Bibliography
 [1] https://dl.acm.org/doi/pdf/10.1145/93548.93550 PH
+[] https://cseweb.ucsd.edu/~calder/papers/PLDI97-Color.pdf Cache Line colouring
 [2] https://www.engineering.iastate.edu/~zzhang/courses/cpre585-f04/reading/smith-csur82-cache.pdf
 [3?] https://dl.acm.org/doi/pdf/10.1145/330249.330254 Temporal ordering (long one)
 [4?] https://research.facebook.com/file/239900718045884/cgo2017-hfsort-final1.pdf C3
