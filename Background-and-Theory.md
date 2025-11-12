@@ -157,35 +157,7 @@ Following HFSort and the C³ algorithm, Facebook researchers produced another in
 
 Profile data can be used at many places in the compilation chain. For example, profile data used at the IR level of compilation very effectively guides a a variety of early optimizations, such as function inlining. It has been seen frequently above that using profile data at link time is also very effective , largely for code layout optimizations. The authors of BOLT argue that although profile data inserted early in the compilation chain is extremely useful, sometimes the translation between the profile data and the IR representations of basic blocks and functions is difficult to follow, and innacurate. Applying profile data to the binary structure allows for a more accurate mapping of the runtime behaviour to the binary layout. 
 
-Overall, BOLT is a modular framework that contains sixteen different optimization passes that are able to transform a compiled binary using profile data. The ninth pass does basic block reordering and hot-cold splitting, likely based closely off of the original PH heuristics
-
-
-
-
-
-* Static post link binary optimizer built on LLVM
-* Previously, the thought was that using profile data early is ideal.
-* Huge warehouse scale applications are frontend-bound. Performance bottlenecks occurred at instruction cache level.
-* PGO methods used sampling and built-in hardware counters to get profile data, without needing to instrument code. BOLT builds on this. Some other methods inject profile data early at the IR stage, which can help early optimizations. However, mapping hardware counter data to early IR can be inaccurate. BOLT's mapping is much more accurate for low level optimizations.
-* Original ideas thought early profile usage is very important for optimizations like function inlining. However, the accuracy benefits for code layout are significant. Hard to map from highly optimized code back to IR.
-* Increased speedup over already highly optimized code
-* BOLT uses sample based profiling instead of instrumented profiling - reduces profiling cost
-* When to insert profile data? Can insert it early at IR level, or at the very end. BOLT argues that using profile data early in compilation is difficult because it is hard to map the profile data to the IR after various optimizations. The binary on the other hand is exactly what the profiler collected data on, operates after changes like inlining and loop unrolling etc.
-* Once again, looking to reduce I-cache occupancy. Uses low level information to make architecture 
-* For basic block reordering, Once again uses the heuristic of maximizing fallthroughs.
-* Needs linker relocation info
-*HFSort state of the art here?
-
-
-
-* For procedure placement uses a weighted call graph from the profile data with the goal of placing functions that call each other often close together. Reduces instruction TLB misses.
-* Uses HFSort
-* Overall, wants to put the hot code close together.
-* Relies on last branch records from the hardware itself for a significant portion of the speedup.
-* rely on disassembly, so optimizer can rewrite the assembly
-
-
-
+Overall, BOLT is a modular framework relying on LLVM's existing disassembly tools that contains sixteen different optimization passes that are able to transform a compiled binary using profile data. The ninth pass does basic block reordering and hot-cold splitting, likely based closely off of the original PH heuristics to maximize fallthroughs, though the paper does not specify this precisely. The thirteenth pass does function reordering, applying HFSort. Another notable mention is pass five, which inlines some small functions. BOLT exposed that even for highly optimized binaries, there was still room for improvement by applying profile data to the binary after linking. Particularly, significant speedups were the result of post-link code layout transformations.
 
 
 
