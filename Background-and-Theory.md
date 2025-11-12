@@ -82,7 +82,7 @@ After all basic blocks have been reordered, the resulting layout places hot code
 Overall, the Pettis and Hansen algorithms for basic block reordering, function placement, and procedure splitting laid the foundation for subsequent research in code layout, and is a heavy source of inspiration for the modern algorithms used in compilers such as LLVM.
 
 
-###1997 - _Cache line coloring
+## 1997 - _Cache line coloring
 
 Following Pettis and Hansen's foundational algorithms, many subsequent works built upon them. One advancement is presented in _Efficient Procedure Mapping Using Cache Line Coloring_ by Hashemi, Kaeli, and Calder [2]. This work builds upon the PH procedure placement algorithm by making it cache conflict aware. A cache conflict occurs when two different instruction addresses map to the same cache set or line, causing one of the instruction’s cache block to evict the other from the instruction cache. Cache conflicts are particularly bad for direct-mapped instruction caches, which were common at this time.
 
@@ -111,10 +111,8 @@ Overall, this work aims to modify the PH method by making the procedure placemen
 Another algorithm inspired by the Pettis and Hansen method for procedure placement, and developed around the same time as the cache coloring approach, is Temporal-Ordering Placement by Nikolas Gloy and Michael D. Smith (1999) [3].
 The main idea introduced in this work is that the placement algorithm should be aware of how procedures are interleaved during actual program execution, rather than considering only how frequently they call one another. Similar to the cache coloring method, it emphasizes that instruction cache conflicts should be considered by the placement algorithm. In the temporal ordering method, these conflicts are detected through temporal profile data, instead of by explicitly modeling the cache geometry, tracking when and how procedures execute relative to each other in time.
 
-
 The main improvement of this work over the original Pettis and Hansen algorithm is that it factors in the temporal interactions of procedures, specifically how procedures actually interleave during program execution, into the placement heuristic, whereas the PH approach relies solely on caller/callee frequencies collected from a weighted call graph. The key insight is that procedures which execute frequently in close alternation are the most likely to interfere in the instruction cache and therefore should be placed to minimize temporal overlap.
 To capture this behavior, the authors introduce the Temporal Relationship Graph (TRG), a profiling graph that records temporal interleaving between procedures. Each node in the TRG represents a procedure, and the edge weights between the nodes represent how many times two successive uses of procedure 1 were interleaved with at least one reference to procedure 2. The procedure placement algorithm itself follows a greedy merging process similar to PH, repeatedly joining the most heavily weighted edges into clusters based on the TRG structures. The authors also note that this algorithm can work on code sections of different granularity, such as at the basic block scale.
-
 
 To actually execute this algorithm (assuming a direct-mapped cache here), first profiled program execution data is collected to build the required TRGs. The TRG is constructed from the profiled execution trace using a bounded buffer of recently referenced procedures in the trace. Each time a procedure P appears in the trace it is added to the front of the buffer. If P already exists in the buffer, then for every procedure Q appearing between the two references to P, the edge weight between P and Q is incremented. The previous occurrence of P is then removed from the buffer. 
 
@@ -128,9 +126,33 @@ For those reasons, LLVM has shifted, and is continuing to shift, towards using m
    
 ## 2017 - _Call-Chain Clustering (C³)_
 
-Jumping ahead to 2017, improvements to code layout algorithms continue. A notable change between modern work and the previous work mentioned is that modern work on code layout reordering is highly focused on optimizing data-center scale workloads. This is because these workloads contain massive amounts of code, which can significantly tax both the instruction cache and the instruction TLB; function calls often lead to jumps to very far away locations. A major improvement was introduced in Guilherme Ottoni Bertrand Maher's paper _Optimizing Function Placement for Large-Scale Data-Center Applications_ (2017)[]. This paper introduces [HFSort](https://github.com/facebook/hhvm/tree/master/hphp/tools/hfsort), a tool to profile, reorder, and re-link the functions for a program with minimal profiling overhead. They also introduce an enhanced version of the PH procedure placement algorithm, known as Call-Chain Clustering (C³). 
+Jumping ahead to 2017, code layout research evolved to focus highly on data-center scale workloads, where massive codebases suffer from instruction cache and TLB pressure. With these workloads, function calls can often result in long jumps to far away locations that harm locality and instruction fetch performance.
 
-A major advancement for profile-guided optimizations such as code layout optimizations is the use of sample-based profiling. Previously, profile data had to be collected by using intrusive methods such as instrumentation, which required the creation of a special profiling build of the application with extra code inserted in it by the compiler to collect profile information such as function calls and branch information. The profile build was often slower, and not true to the actual execution patterns that the real application would have. This paper shows that by using the perf sampling tool available on Linux systems, profile information is much easier to get. The perf tool is able to interrupt program execution at specific intervals to read hardware counters in order to collect data such as last-branch records or stack traces. In particular, the last-branch record (LBR) hardware buffer that exists in most intel x86 CPUs proves to be an essential component for profiling to this day.
+One modern major advancement was introduced by the paper _Optimizing Function Placement for Large-Scale Data-Center Applications_ by Guilherme Ottoni and Bertrand Maher in 2017. This work introduced [HFSort](https://github.com/facebook/hhvm/tree/master/hphp/tools/hfsort), which is a lightweight, sample-based tool that handles profiling, reordering, and creates an ordered list of procedures for the linker to use as guidance. HFSort improves spatial locality with minimal profiling overhead. HFSort also incorporates an enhanced version of the PH procedure placement algorithm called Call-Chain Clustering (C³).
+
+HFSort constructs a weighted call graph from sampled execution profiles. This call graph is then fed to the C³ (Call-Chain Clustering) layout algorithm, which determines the ordering of procedures in the final binary. 
+
+C³ is similar to the PH algorithm in that it uses a greedy merging strategy based on edge weights that reflect execution frequency. However, there are important differences in the algorithm steps that make it perform better for large, data-center applications.
+
+First, C³ uses a directed call graph, whereas PH uses an undirected one. This change is because calling direction is important; a procedure that calls another located before it in memory usually incurs a longer jump than calling one that follows it. The entire body of the caller must be skipped over to reach the callee’s entry point, increasing instruction fetch distance. By distinguishing callers from callees, C³ can alter layouts to minimize long backward jumps and improve instruction locality. Second, the final clusters of procedures (corresponding to PH's final coalesced procedure chains) are sorted based on a density metric (shown below), and the clusters are capped at a certain size to prevent suboptimal merging; the maximum cluster size is called the merge threshold, which is usually the size of a page.
+
+[INSERT DENSITY EQUATION HERE]
+
+The C³ algorithm works as follows:
+
+1. Initialize clusters for each procedure in the directed call graph: each function begins in its own cluster.
+2. Select the heaviest edge (highest weight) from the directed call graph.
+3. Verify size constraints by ensuring both clusters linked by the chosen edge are smaller than the predefined merge threshold; if not, skip merging.
+4. Merge clusters: append the callee’s cluster to its most frequently executed predecessor’s cluster. Note that the callee's cluster is placed after the caller's cluster, respecting the call order heuristic described above. 
+5. Repeat steps 2–4 until all clusters have been processed.
+6. Sort clusters by density to produce the final ordering of procedures.
+
+After the creation of the procedure order, HFSort is able to produce a script for the linker that directs the linker in where to place the functions.
+
+Another advancement described in this paper is the use of sample-based profiling for profile-guided optimizations. Previous profiling methods relied on compiler instrumentation, which required generating a special profiling build containing inserted counters for every call or branch. These instrumented builds were slower and sometimes distorted real execution behavior. The paper shows that by using the _perf_ sampling infrastructure available on Linux systems, profile information is much easier to collect. The perf infrastructure periodically interrupts execution to read hardware performance counters such as Last Branch Records (LBRs) and stack traces without modifying the binary. This approach dramatically reduced profiling overhead while producing representative data. The LBR hardware buffer, present in most modern Intel x86 CPUs, remains an important component for sample-based profiling today.
+
+
+
 
 
 
