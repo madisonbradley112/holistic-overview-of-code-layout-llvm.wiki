@@ -164,7 +164,20 @@ Overall, BOLT is a modular framework relying on LLVM's existing disassembly tool
 Dynamic layout changers?
 ## 2019 - _Codestitcher_
 
-BOLT and much of the previous works' focus on function‑level reordering leaves openings for improvements, particularly around interactions between basic blocks across function boundaries. Rahman et al. introduce CodeStitcher in the paper _Codestitcher: Inter-procedural Basic Block Layout Optimization_ in 2019, which extends the idea of profile‑guided layout to the level of individual basic blocks and incorporates cache distance awareness into its code placement decisions.
+BOLT and much of the previous works' focus on function‑level reordering leaves openings for improvements, particularly around interactions between basic blocks across function boundaries. Rahman et al. introduce [Codestitcher](https://github.com/rlavaee/codestitcher) in the paper _Codestitcher: Inter-procedural Basic Block Layout Optimization_ in 2019, which extends the idea of profile‑guided layout to the level of individual basic blocks and incorporates cache distance awareness into the code placement decisions.
+
+The Codestitcher paper provides many reasons why a more granular approach to code placement is beneficial. Some of the reasons included are the following:
+1. The L1 cache has not significantly increased in either size or associativity in the past 20 years. Specifically, the paper mentions that since the Pentium II (1997) to the Coffee Lake (2017) the cache size and associativity has only doubled (from 16KB - 32KB and 4 - 8 way respectively). This is largely because instruction cache search time must be minimal. The problem is that code size for modern large warehouse scale applications struggle to avoid frontend bottlenecks and stalls due to the cache size compared to the number of instructions in the large programs. 
+
+Modern processors use hardware prefetchers to bring the expected next instructions into the cache to try to prevent instruction fetch latencies. However, if the layout of the code does not favour fallthroughs, then the prefetcher risks bringing useless code into cache, potentially evicting useful lines from the cache. 
+
+Codestitcher introduces the following ideas:
+* Basic blocks can be reordered not only within functions, but between functions as well.
+* Improves upon the PH basic block chaining method by using a graphing approach that guarantees a theoretical bound on optimality.
+* Factors distance into the code layout equation, meaning 
+* Argues that branch direction should not significantly impact the decisions made for locating code.
+
+Codestitcher  
 
 
 
