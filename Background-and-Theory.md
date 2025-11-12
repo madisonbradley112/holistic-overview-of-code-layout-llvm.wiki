@@ -120,9 +120,9 @@ In the procedure placement phase, two TRGs are used: one at the procedure level,
 
 Mikolas Gloy and Michael Smith also describe an extension to this algorithm to move from an idea of a direct-mapped cache to a higher associativity cache, as well as an extension to multilevel cache hierarchies. This is not expanded on here for the sake of brevity.
 
-Early enhancements to the PH procedure placement algorithms such as cache coloring and temporal ordering profiling were effective when instruction caches were small, with low associativity, and therefore were easily at risk of conflict. These two methods either explicitly modeled cache sets or tracked fine-grained temporal procedure interleavings, effectively reducing cache conflicts between neighboring procedures and improving instruction cache locality. However, as processor microarchitectures evolved, including larger and more associative instruction caches, more complex and speculative pipelines, sophisticated prefetchers, and high levels of instruction-level parallelism, these methods likely became less reliable, as they are not exploited today (at least within LLVM). Their rigid cache models likely do not account for the complex and potentially opaque interactions within the CPU. 
+Early enhancements to the PH procedure placement algorithms such as cache coloring and temporal ordering profiling were effective when instruction caches were smaller, with low associativity, and therefore were easily at risk of conflict. These two methods either explicitly modeled cache sets or tracked fine-grained temporal procedure interleavings, effectively reducing cache conflicts between neighboring procedures and improving instruction cache locality. However, as processor microarchitectures evolved, including larger and more associative instruction caches, more complex and speculative pipelines, sophisticated prefetchers, and high levels of instruction-level parallelism, these methods likely became less reliable, as they are not exploited today (at least within LLVM). Their cache models likely do not account for the complex and potentially opaque interactions within the CPU.  
 
-For those reasons, LLVM has shifted, and is continuing to shift, towards using more flexible layout heuristics that can generalize the same code locality and overall performance improvement goals without using explicit cache modeling. Cache geometry and conflict awareness have effectively disappeared from modern cost functions in LLVM, which now even use machine learning to to generalize code layout cost models to account for potential side effects of increasingly opaque microarchitecture. Neither the cache coloring approach nor the temporal ordering method appears to be directly implemented in any of LLVM’s current code-layout passes.
+For those reasons, LLVM has shifted, and is continuing to shift, towards using more flexible layout heuristics that can generalize the same code locality and overall performance improvement goals without using explicit cache modeling. Cache conflict awareness has become much less important in modern cost functions in LLVM, which now even use machine learning to to generalize code layout cost models to account for potential side effects of increasingly opaque microarchitecture. Neither the cache coloring approach nor the temporal ordering method appears to be directly implemented in any of LLVM’s current code-layout passes.
    
 ## 2017 - _HFSort and Call-Chain Clustering (C³)_
 
@@ -163,6 +163,13 @@ Overall, BOLT is a modular framework relying on LLVM's existing disassembly tool
 
 Dynamic layout changers?
 ## 2019 - _Codestitcher_
+
+BOLT and much of the previous works' focus on function‑level reordering leaves openings for improvements, particularly around interactions between basic blocks across function boundaries. Rahman et al. introduce CodeStitcher in the paper _Codestitcher: Inter-procedural Basic Block Layout Optimization_ in 2019, which extends the idea of profile‑guided layout to the level of individual basic blocks and incorporates cache distance awareness into its code placement decisions.
+
+
+
+
+
 * Prefetcher can be pretty bad by filling cache with useless next line fetches
 * PH too course grained of a heuristic, can't optimize within procedures, need to break A down into many paths so exits of A can be next to entries of B (caller with different callees)
 * operates on BB level interprocedurally, can split procedures into parts and interwoven with callee functions
