@@ -76,8 +76,9 @@ https://github.com/user-attachments/assets/f62e679c-5ad6-45f4-aa39-cba827d265f9
 
 (Include animation for chain placements)
 
-
 After all basic blocks have been reordered, the resulting layout places hot code toward the top of each procedure, while cold code condenses at the bottom. Pettis and Hansen extend this idea with a technique called procedure splitting, which physically separates the cold portion of a procedure and moves it outside the main function body into a separate region. The result of procedure splitting leaves the original procedure compact and consisting primarily of hot code, allowing it to fit within fewer memory pages, reducing the rate of instruction TLB misses.
+
+The practical workflow of an application outlined in [codestitcher] for the PH algorithms is to first obtain profile data of a program's execution. Then, within each procedure, group the basic blocks as either being hot or cold based on the profile data. Afterwards, move the cold code out of the procedure. Then use the basic block chaining algorithm above to reorder the hot code. In practice the basic block chaining occurs after hot-cold splitting likely because this ordering reduces the time needed to run the chaining algorithm. After blocks are chained in each function, functions themselves are reordered. 
 
 Overall, the Pettis and Hansen algorithms for basic block reordering, function placement, and procedure splitting laid the foundation for subsequent research in code layout, and is a heavy source of inspiration for the modern algorithms used in compilers such as LLVM.
 
@@ -166,10 +167,11 @@ Dynamic layout changers?
 
 BOLT and much of the previous works' focus on function‑level reordering leaves openings for improvements, particularly around interactions between basic blocks across function boundaries. Rahman et al. introduce [Codestitcher](https://github.com/rlavaee/codestitcher) in the paper _Codestitcher: Inter-procedural Basic Block Layout Optimization_ in 2019, which extends the idea of profile‑guided layout to the level of individual basic blocks and incorporates cache distance awareness into the code placement decisions.
 
-The Codestitcher paper provides many reasons why a more granular approach to code placement is beneficial. Some of the reasons included are the following:
-1. The L1 cache has not significantly increased in either size or associativity in the past 20 years. Specifically, the paper mentions that since the Pentium II (1997) to the Coffee Lake (2017) the cache size and associativity has only doubled (from 16KB - 32KB and 4 - 8 way respectively). This is largely because instruction cache search time must be minimal. The problem is that code size for modern large warehouse scale applications struggle to avoid frontend bottlenecks and stalls due to the cache size compared to the number of instructions in the large programs. 
+The Codestitcher paper provides many reasons why a more granular approach to code placement is beneficial.
 
-Modern processors use hardware prefetchers to bring the expected next instructions into the cache to try to prevent instruction fetch latencies. However, if the layout of the code does not favour fallthroughs, then the prefetcher risks bringing useless code into cache, potentially evicting useful lines from the cache. 
+* The L1 cache has not significantly increased in either size or associativity in the past 20 years. Specifically, the paper mentions that since the Pentium II (1997) to the Coffee Lake (2017) the cache size and associativity has only doubled (from 16KB - 32KB and 4 - 8 way respectively). This is largely because instruction cache search time must be minimal. The problem is that code size for modern large warehouse scale applications struggle to avoid frontend bottlenecks and stalls due to the cache size compared to the number of instructions in the large programs. 
+
+* Modern processors use hardware prefetchers to bring the expected next instructions into the cache to try to prevent instruction fetch latencies. However, poorly located code can cause the prefetcher to bring useless code into cache, potentially evicting useful lines. 
 
 Codestitcher introduces the following ideas:
 * Basic blocks can be reordered not only within functions, but between functions as well.
@@ -177,8 +179,10 @@ Codestitcher introduces the following ideas:
 * Factors distance into the code layout equation, meaning 
 * Argues that branch direction should not significantly impact the decisions made for locating code.
 
-Codestitcher  
 
+Codestitcher is able to break functions into as many blocks as needed. This is an extension on the PH hot-cold splitting method, which can split a function in two parts (hot cold and cold code). In order to place this arbitrary number of blocks, Codestitcher uses the concept of layout distance to guide their placement. The code placement algorithm has two major phases that are outlined in the paper:
+
+The first phase is basic block chaining. Codestitcher's heuristic for basic block chaining is to increase overall code locality by splitting functions, while also maximizing the number of fall-throughs. 
 
 
 
