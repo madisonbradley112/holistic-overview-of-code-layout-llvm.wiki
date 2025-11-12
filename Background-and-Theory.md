@@ -124,11 +124,11 @@ Early enhancements to the PH procedure placement algorithms such as cache colori
 
 For those reasons, LLVM has shifted, and is continuing to shift, towards using more flexible layout heuristics that can generalize the same code locality and overall performance improvement goals without using explicit cache modeling. Cache geometry and conflict awareness have effectively disappeared from modern cost functions in LLVM, which now even use machine learning to to generalize code layout cost models to account for potential side effects of increasingly opaque microarchitecture. Neither the cache coloring approach nor the temporal ordering method appears to be directly implemented in any of LLVM’s current code-layout passes.
    
-## 2017 - _Call-Chain Clustering (C³)_
+## 2017 - _HFSort and Call-Chain Clustering (C³)_
 
 Jumping ahead to 2017, code layout research evolved to focus highly on data-center scale workloads, where massive codebases suffer from instruction cache and TLB pressure. With these workloads, function calls can often result in long jumps to far away locations that harm locality and instruction fetch performance.
 
-One modern major advancement was introduced by the paper _Optimizing Function Placement for Large-Scale Data-Center Applications_ by Guilherme Ottoni and Bertrand Maher in 2017. This work introduced [HFSort](https://github.com/facebook/hhvm/tree/master/hphp/tools/hfsort), which is a lightweight, sample-based tool that handles profiling, reordering, and creates an ordered list of procedures for the linker to use as guidance. HFSort improves spatial locality with minimal profiling overhead. HFSort also incorporates an enhanced version of the PH procedure placement algorithm called Call-Chain Clustering (C³).
+One modern major advancement was introduced by the paper _Optimizing Function Placement for Large-Scale Data-Center Applications_ by Guilherme Ottoni and Bertrand Maher in 2017, from Facebook. This work introduced [HFSort](https://github.com/facebook/hhvm/tree/master/hphp/tools/hfsort), which is a lightweight, sample-based tool that handles profiling, reordering, and creates an ordered list of procedures for the linker to use as guidance. HFSort improves spatial locality with minimal profiling overhead. HFSort also incorporates an enhanced version of the PH procedure placement algorithm called Call-Chain Clustering (C³).
 
 HFSort constructs a weighted call graph from sampled execution profiles. This call graph is then fed to the C³ (Call-Chain Clustering) layout algorithm, which determines the ordering of procedures in the final binary. 
 
@@ -151,25 +151,18 @@ After the creation of the procedure order, HFSort is able to produce a script fo
 
 Another advancement described in this paper is the use of sample-based profiling for profile-guided optimizations. Previous profiling methods relied on compiler instrumentation, which required generating a special profiling build containing inserted counters for every call or branch. These instrumented builds were slower and sometimes distorted real execution behavior. The paper shows that by using the _perf_ sampling infrastructure available on Linux systems, profile information is much easier to collect. The perf infrastructure periodically interrupts execution to read hardware performance counters such as Last Branch Records (LBRs) and stack traces without modifying the binary. This approach dramatically reduced profiling overhead while producing representative data. The LBR hardware buffer, present in most modern Intel x86 CPUs, remains an important component for sample-based profiling today.
 
-
-
-
-
-
-
-* About massive programs, already heavily optimized code
-* In such massive code the sequential instructions can often be far apart spatially 
-* Same I cache and TLB hit rate targets as previous
-* Looking at function placement
-* sample based profiling(?) perf?
-* PH procedure placement has logical problem, this paper approaches the problem that the PH WCG is undirected
-* introduces call chain clustering algorithm to fix this
-* C3 uses directed call graph
-* Problem of jumping forward or backward, as well as length of jumps
-* page size important: specifically 4KB page size (could this be altered), optimize within pages
-* Talk about huge pages
-
 ## 2018 - BOLT - Post link-time positioning optimizations
+
+Following HFSort and the C³ algorithm, Facebook researchers produced another influential work in the field of code layout optimizations: a static post-link optimizer called BOLT. BOLT is built on top of LLVM and like HFSort, is a publicly available tool. BOLT was introduced in the paper _BOLT - Post link-time positioning optimizations_ by Panchenko et al. in 2018. It's goal was to improve the execution performance of massive data center workloads, like HFSort. BOLT extended the idea of using sample-based profiling methods to influence the linker's decisions, to now directly rewrite the binary after link time based on the profile data.
+
+Profile data can be used at many places in the compilation chain. For example, profile data used at the IR level of compilation very effectively guides a a variety of early optimizations, such as function inlining. It has been seen frequently above that using profile data at link time is also very effective , largely for code layout optimizations. The authors of BOLT argue that although profile data inserted early in the compilation chain is extremely useful, sometimes the translation between the profile data and the IR representations of basic blocks and functions is difficult to follow, and innacurate. Applying profile data to the binary structure allows for a more accurate mapping of the runtime behaviour to the binary layout. 
+
+Overall, BOLT is a modular framework that contains sixteen different optimization passes that are able to transform a compiled binary using profile data. The ninth pass does basic block reordering and hot-cold splitting, likely based closely off of the original PH heuristics
+
+
+
+
+
 * Static post link binary optimizer built on LLVM
 * Previously, the thought was that using profile data early is ideal.
 * Huge warehouse scale applications are frontend-bound. Performance bottlenecks occurred at instruction cache level.
