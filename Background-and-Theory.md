@@ -174,27 +174,34 @@ The Codestitcher paper provides many reasons why a more granular approach to cod
 * Modern processors use hardware prefetchers to bring the expected next instructions into the cache to try to prevent instruction fetch latencies. However, poorly located code can cause the prefetcher to bring useless code into cache, potentially evicting useful lines. 
 
 Codestitcher introduces the following ideas:
-* Basic blocks can be reordered not only within functions, but between functions as well.
+* Basic blocks can be reordered not only within procedures, but inter-procedurally as well.
 * Improves upon the PH basic block chaining method by using a graphing approach that guarantees a theoretical bound on optimality.
 * Factors distance into the code layout equation, meaning 
 * Argues that branch direction should not significantly impact the decisions made for locating code.
 
 
-Codestitcher is able to break functions into as many blocks as needed. This is an extension on the PH hot-cold splitting method, which can split a function in two parts (hot cold and cold code). In order to place this arbitrary number of blocks, Codestitcher uses the concept of layout distance to guide their placement. The code placement algorithm has two major phases that are outlined in the paper:
+Codestitcher is able to break functions into as many blocks as needed. This is an extension on the PH hot-cold splitting method, which can split a function in two parts (hot cold and cold code). In order to place this arbitrary number of blocks, Codestitcher uses the concept of layout distance to guide their placement. The code placement algorithm has two major phases that are outlined in the paper. Below is a brief overview of the steps:
 
-The first phase is basic block chaining. Codestitcher's heuristic for basic block chaining is to increase overall code locality by splitting functions, while also maximizing the number of fall-throughs. 
+The first phase is basic block chaining. Codestitcher's heuristic for basic block chaining is to increase overall code locality by splitting functions, while also maximizing the number of fall-throughs. Maximizing the number of fall-throughs for a CFG of an **entire program** is an NP-hard problem, which is why the PH greedy method was employed instead, per procedure. However, Codestitcher's fall-through maximization algorithm is described as fitting the **maximum weighted path cover** in CFG theory. An approximate solution to this problem is as follows:
+1. Remove all self loops in the graph. These are loops that connect a basic block to itself.
+2. Add zero-weight edges to any non existent edge in the graph.
+3. Use the [Hungarian algorithm](https://cp-algorithms.com/graph/hungarian-algorithm.html) to find a maximum cycle cover.
+4. Convert each cycle into a path by removing the lowest-weight edge from each cycle. This is because blocks cannot be actually laid out in a cycle. To produce a real code layout, each cycle must be broken into a path so that the basic blocks can be arranged in a linear sequence.
+
+This method is not always guaranteed to do better than the PH greedy approach, but it has a theoretical bound of being at least a factor of 1/2 from the optimal path coverage.
+
+The second phase is the hierarchical merging of code segments. After the blocks are chained, Codestitcher uses the concept of two sequences of basic blocks being d-close, meaning a transfer between them will occur within d bytes. The overall goal of this phase is to merge sequences in a way that maximizes the sum of control transfers that are d-close. The merging algorithm works as follows:
+1. Produce a CFG of the entire program including edge weights
+2. Build a directed WCG, where nodes are sequences of basic blocks, and edges represent a first procedure getting placed after a second, the weights represent the number of d-close transfers when one sequence is placed after another. 
+3. Build a max heap of all non-zero weight edges from the WCG, in order to find the edge with highest weight density.
+4. Select the heaviest edge weight in the graph and merge the sequences it connects, updating the combined edge weights and max heap.
+5. Repeat step 2 until all edge weights are 0.
+
+The hierarchical aspect comes into play because the greedy process is applied first for small distances, and then eventually larger distances. For example, a distance could be 32KB (the size of the L1 instruction cache) and then a later distance could be the size of the L2 cache in order to cover many parts of the memory heirarchy, including the caches and the TLB. 
 
 
+This paper also argues that trying to force layout to favour branch prediction semantics (like backward jumps are taken) may conflict with locality goals. Essentially, code layout should be optimizing for locality as its number one metric.
 
-
-* Prefetcher can be pretty bad by filling cache with useless next line fetches
-* PH too course grained of a heuristic, can't optimize within procedures, need to break A down into many paths so exits of A can be next to entries of B (caller with different callees)
-* operates on BB level interprocedurally, can split procedures into parts and interwoven with callee functions
-* At the time, best function reordering in LLVM PGO was C3.
-* Really good for large pages (layout and page size are highly linked)
-* Modern processors keep changing their static branch predictor behaviour. Therefore modern code layout should focus on code locality over branch predictor behaviour
-* Massive link time (approx 5x longet to build)
-* however their prototype might be really slow, what if it is integrated into LLVM's linker (lld)
 
  
 
