@@ -165,49 +165,49 @@ Overall, BOLT is a modular framework relying on LLVM's existing disassembly tool
 Dynamic layout changers?
 ## 2019 - _Codestitcher_
 
-BOLT and much of the previous works' focus on function‑level reordering leaves openings for improvements, particularly around interactions between basic blocks across function boundaries. Rahman et al. introduce [Codestitcher](https://github.com/rlavaee/codestitcher) in the paper _Codestitcher: Inter-procedural Basic Block Layout Optimization_ in 2019, which extends the idea of profile‑guided layout to the level of individual basic blocks and incorporates cache distance awareness into the code placement decisions.
+BOLT and much of the previous works' focus on function‑level reordering leaves openings for improvements, particularly regarding the interactions between basic blocks that cross function boundaries. Rahman et al. introduce [Codestitcher](https://github.com/rlavaee/codestitcher) in the paper _Codestitcher: Inter-procedural Basic Block Layout Optimization_ (2019). Codestitcher extends profile-guided layout to the level of individual basic blocks, and introduces a method for making cache-distance-aware placement decisions.
 
-The Codestitcher paper provides many reasons why a more granular approach to code placement is beneficial.
+Codestitcher observes that while processors have evolved significantly, the L1 instruction cache architecture has barely changed. The paper states that from Pentium II (1997) to Coffee Lake (2017), L1 instruction cache capacity has only increased from 16 KB to 32 KB, with associativity growing from 4-way to 8-way. By contrast, code size in modern server workloads has expanded by orders of magnitude. 
 
-* The L1 cache has not significantly increased in either size or associativity in the past 20 years. Specifically, the paper mentions that since the Pentium II (1997) to the Coffee Lake (2017) the cache size and associativity has only doubled (from 16KB - 32KB and 4 - 8 way respectively). This is largely because instruction cache search time must be minimal. The problem is that code size for modern large warehouse scale applications struggle to avoid frontend bottlenecks and stalls due to the cache size compared to the number of instructions in the large programs. 
+Codestitcher generalizes Pettis–Hansen’s basic block reordering by allowing functions to be split into an arbitrary number of basic-block chains, which can then be freely interleaved across the whole program. This results in more flexible layouts than traditional hot–cold splitting, which is limited to two segments per function. The algorithm has two main phases, the first of which is basic block chaining. The algorithm represents the maximization of fall-through edges as a maximum weighted path cover problem over the control flow graph of the **entire program**. This is an NP-hard problem, and it uses an existing 1/2-approximation technique. The steps are as follows:
 
-* Modern processors use hardware prefetchers to bring the expected next instructions into the cache to try to prevent instruction fetch latencies. However, poorly located code can cause the prefetcher to bring useless code into cache, potentially evicting useful lines. 
-
-Codestitcher introduces the following ideas:
-* Basic blocks can be reordered not only within procedures, but inter-procedurally as well.
-* Improves upon the PH basic block chaining method by using a graphing approach that guarantees a theoretical bound on optimality.
-* Factors distance into the code layout equation, meaning 
-* Argues that branch direction should not significantly impact the decisions made for locating code.
-
-
-Codestitcher is able to break functions into as many blocks as needed. This is an extension on the PH hot-cold splitting method, which can split a function in two parts (hot cold and cold code). In order to place this arbitrary number of blocks, Codestitcher uses the concept of layout distance to guide their placement. The code placement algorithm has two major phases that are outlined in the paper. Below is a brief overview of the steps:
-
-The first phase is basic block chaining. Codestitcher's heuristic for basic block chaining is to increase overall code locality by splitting functions, while also maximizing the number of fall-throughs. Maximizing the number of fall-throughs for a CFG of an **entire program** is an NP-hard problem, which is why the PH greedy method was employed instead, per procedure. However, Codestitcher's fall-through maximization algorithm is described as fitting the **maximum weighted path cover** in CFG theory. An approximate solution to this problem is as follows:
-1. Remove all self loops in the graph. These are loops that connect a basic block to itself.
-2. Add zero-weight edges to any non existent edge in the graph.
-3. Use the [Hungarian algorithm](https://cp-algorithms.com/graph/hungarian-algorithm.html) to find a maximum cycle cover.
-4. Convert each cycle into a path by removing the lowest-weight edge from each cycle. This is because blocks cannot be actually laid out in a cycle. To produce a real code layout, each cycle must be broken into a path so that the basic blocks can be arranged in a linear sequence.
+1. Remove self-loops from CFG.
+2. Add zero weight edges to basic block pairs that do not already have edges.
+3. Apply the [Hungarian algorithm](https://cp-algorithms.com/graph/hungarian-algorithm.html) algorithm to compute a maximum weighted cycle cover.
+4. Break each cycle into a path by removing its lowest-weight edge. This is because blocks cannot be actually laid out in a cycle. To produce a real code layout, each cycle must be broken into a path so that the basic blocks can be arranged in a linear sequence.
 
 This method is not always guaranteed to do better than the PH greedy approach, but it has a theoretical bound of being at least a factor of 1/2 from the optimal path coverage.
 
-The second phase is the hierarchical merging of code segments. After the blocks are chained, Codestitcher uses the concept of two sequences of basic blocks being d-close, meaning a transfer between them will occur within d bytes. The overall goal of this phase is to merge sequences in a way that maximizes the sum of control transfers that are d-close. The merging algorithm works as follows:
-1. Produce a CFG of the entire program including edge weights
-2. Build a directed WCG, where nodes are sequences of basic blocks, and edges represent a first procedure getting placed after a second, the weights represent the number of d-close transfers when one sequence is placed after another. 
-3. Build a max heap of all non-zero weight edges from the WCG, in order to find the edge with highest weight density.
-4. Select the heaviest edge weight in the graph and merge the sequences it connects, updating the combined edge weights and max heap.
-5. Repeat step 2 until all edge weights are 0.
+The second phase is the hierarchical merging of code segments. Codestitcher introduces distance-aware merging; two chains are considered d-close if transferring control between them involves jumping within d bytes. The algorithm iteratively merges chains to maximize the number of d-close control transfers. The merging algorithm works as follows:
 
-The hierarchical aspect comes into play because the greedy process is applied first for small distances, and then eventually larger distances. For example, a distance could be 32KB (the size of the L1 instruction cache) and then a later distance could be the size of the L2 cache in order to cover many parts of the memory heirarchy, including the caches and the TLB. 
+For each distance level d:
 
+2. Build a directed weighted call graph, where nodes are chains of basic blocks, and edges represent the number of d-close transfers between chains.
+3. Build a max heap from the WCG, by inserting all positive-weight edges into the heap ordered by benefit density.
+4. Select the heaviest edge weight in the graph and merge the chains it connects, updating the combined edge weights and max heap.
+5. Update the WCG and heap until no positive-weight edges remain.
 
-This paper also argues that trying to force layout to favour branch prediction semantics (like backward jumps are taken) may conflict with locality goals. Essentially, code layout should be optimizing for locality as its number one metric.
+This hierarchical procedure begins with small distances (e.g., 4 KB or 32 KB) and progresses to larger ones, allowing the layout to align with the structure of the memory hierarchy (L1, L2, TLB).
 
-
- 
-
-
+Codestitcher argues that modern code layout needs to operate at a finer granularity than function level reordering alone, and that basic block placement that is cache distance aware and inter-procedural can cause significant improvements in frontend efficiency for large scale software. Codestitcher also argues that trying to force layout to favour branch prediction semantics (like backward jumps are taken) may conflict with locality goals. Essentially, code layout should be optimizing for locality should be the number one metric.
 
 ## 2020 - _Improved Basic Block Reordering_ 
+
+As demonstrated by the many prior works, the dominant approach to basic block reordering has been based on the PH greedy fall-through maximization strategy, which views basic block layout as an approximation of the Traveling Salesman Problem (TSP) on a weighted execution graph. As pointed out by many of the prior works, modern architectures expose limitations in PH style heuristics, motivating more advanced and abstract models of code locality.
+
+The _Improved Basic Block Reordering_ paper by Andy Newell and Sergey Pupyrev (2020) introduces Ext-TSP, a machine-learned cost model and a new chaining algorithm designed to produce better basic block orderings by incorporating hardware aware features that were not modeled by traditional PH style algorithms and heuristics. Prior methods assume that maximizing fall-throughs always correlates with optimal cache and front-end performance. However, the paper argues that hot paths can be split across cache lines even while being fall-through contiguous, and some non-fall-through jumps (conditional, backward, long-distance) meaningfully impact performance.
+
+To overcome this, the authors propose Ext-TSP, which generalizes the original TSP score (to optimize fall-throughs) by including more relevant hardware features. Ext-TSP uses Bayesian optimization to automatically learn coefficients that maximize performance from the Ext-TSP cost function. Ext-TSP can be thought of as an ML-enhanced extension of the original PH heuristics. The new Ext-TSP cost function includes the following features:
+
+* Fall-through edges (which are still the most valuable feature)
+* Jump length (shorter jumps are better, because short jump targets may lie within the same cache line)
+* Jump direction
+* Branch type (conditional or unconditional)
+
+Ext-TSP also builds upon the PH greedy basic block chain merging strategy by 
+
+
+
 * Intro to Ext-TSP 
 * Traditional methods was a version of TSP (including PH), centered on maximizing fallthrough branches
 * Specifically looks into PGO toolchain
