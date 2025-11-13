@@ -204,7 +204,9 @@ To overcome this, the authors propose Ext-TSP, which generalizes the original TS
 * Jump direction
 * Branch type (conditional or unconditional)
 
-Ext-TSP also builds upon the PH greedy basic block chain merging strategy by 
+Ext-TSP also builds upon the PH bottom-up greedy basic block chain merging strategy. Instead of merging chains based on the classic heuristic, chains are merged using the new ML-derived Ext-TSP score. Also, now when chains are merged, the algorithm can choose to split one of the chains in two smaller sub chains. Now there are six possible orderings for the algorithm to choose from when deciding how to merge the chains. This increases the search space over the original PH approach, which only allowed simple chain concatenation.
+
+This improved PH algorithm was upstreamed into LLVM around Novermber 2021, mentioned in [this post](https://reviews.llvm.org/D113424). There was also an implementation of Ext-TSP in BOLT, and a message from user _ramanl_ (the first author of codestitcher) metions that this algorithm was implemented in Propeller as well (Propeller is described next).
 
 
 
