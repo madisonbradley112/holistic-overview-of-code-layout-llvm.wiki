@@ -1,6 +1,6 @@
 # buildModuleSimplificationPipeline
 
-**Builds the LLVM module simplification and canonicalization sub-pipeline included in the default module optimization pipelines (including O1, O2, O3, but not O0 due to being specific to optimization). It does not destroy semantic information, and may be repeatedly run on a module without consequence. This pipeline does perform some simplifications that may be permanent [[1]](#1). **
+**Builds the LLVM module simplification and canonicalization sub-pipeline included in the default module optimization pipelines (including O1, O2, O3, but not O0 due to being specific to optimization). It does not destroy semantic information, and may be repeatedly run on a module without consequence. This pipeline does perform some simplifications that may be permanent [[1]](#1).**
 
 ### Overview
 
