@@ -2,6 +2,13 @@
 
 **Builds the default optimization pipeline. Does not include LTO, only per-module optimizations. Corresponds to -O1, O2, O3  [[1]](#1).**
 
+### Overview
+
+<img width="1238" height="998" alt="graphviz-3" src="https://github.com/user-attachments/assets/d3ae7bfa-6f6b-4d3f-bfed-29d36d347afe" />
+
+
+### Details
+
 | Subpipeline: if (Level == [OptimizationLevel::O0](https://llvm.org/doxygen/classllvm_1_1OptimizationLevel.html#a6ca9e4f5478a77fa91fc56e1f1f6ba24)) |
 | ------------------------------------------------------------ |
 | [buildO0DefaultPipeline](https://llvm.org/doxygen/classllvm_1_1PassBuilder.html#a94e03b8856e739853a1419da126f1758)(Level, [Phase](https://llvm.org/doxygen/AArch64FalkorHWPFFix_8cpp.html#a780618ccf661aebc12f8d991d294c950)); |
