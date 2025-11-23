@@ -2,6 +2,13 @@
 
 **Builds the LLVM module simplification and canonicalization sub-pipeline included in the default module optimization pipelines (including O1, O2, O3, but not O0 due to being specific to optimization). It does not destroy semantic information, and may be repeatedly run on a module without consequence. This pipeline does perform some simplifications that may be permanent [[1]](#1). **
 
+### Overview
+
+<img width="1465" height="4070" alt="graphviz-5" src="https://github.com/user-attachments/assets/d09b0e29-bdf1-455d-b030-c9ec9e94e33c" />
+
+
+### Details
+
 | Subpipeline: if (PGOOpt && PGOOpt->PseudoProbeForProfiling && [Phase](https://llvm.org/doxygen/AArch64FalkorHWPFFix_8cpp.html#a780618ccf661aebc12f8d991d294c950) != [ThinOrFullLTOPhase::ThinLTOPostLink](https://llvm.org/doxygen/namespacellvm.html#a5d737fb4258bb27586a1bffd557fbb49a5c0973ae3fdda34daff394f30f81f19b)) |
 | ------------------------------------------------------------ |
 | MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([SampleProfileProbePass](https://llvm.org/doxygen/classllvm_1_1SampleProfileProbePass.html)(TM)); |
