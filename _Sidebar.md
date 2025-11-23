@@ -8,6 +8,14 @@
 
 
 # Pass sub-pipelines
+## Most relevant sub-pipeline for O0/O1/O2/O3
+   * [[buildPerModuleDefaultPipeline]]
+      * [[buildO0DefaultPipeline]]
+      * [[buildModuleSimplificationPipeline]]
+      * [[buildModuleOptimizationPipeline]]
+      * [[addAnnotationRemarksPass]]
+      * [[addRequiredLTOPreLinkPasses]]
+## All sub-pipelines
    * [[buildO1FunctionSimplificationPipeline]]
    * [[buildFunctionSimplificationPipeline]]
    * [[buildInlinerPipeline]]
