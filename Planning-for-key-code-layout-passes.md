@@ -80,7 +80,24 @@ Machine Block placement (Code-gen level)
 - Forms chains of basic blocks, uses branch probability data from PGO. Prioritizes path ordering based on structural importance, optimizes inner-most loops outward. If-else blocks get rearranged here as well. 
 - 
 
-Some potential improvements for MachineBlockPlacement.cpp:
+Partial inliner:
+- Uses inlining as a way to hot-cold split
+
+SimplifyCFG.cpp makes CFG better and more usable for subsequent code layout passes, through peephole optimizations, dead code elimination, code merging, anything that simplifies the cfg.
+
+Jump threading?
+
+Machine outliner?
+- If there are many duplicated code segments, moves them all into its own function.
+
+Merge functions
+- Merges equivalent functions
+
+Machine specific layout passes: Not too sure there are many, should there be?
+
+Why are partial inlining and hot cold splitting functions separate?
+
+
 
 
 
