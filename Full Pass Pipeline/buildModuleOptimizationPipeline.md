@@ -2,6 +2,13 @@
 
 **Builds the LLVM module optimization sub-pipeline included in the default module optimization pipelines (including O1, O2, O3, but not O0 due to being specific to optimization). It hosts information-destroying transformations, and cannot be repeatedly run on a module without leading to significantly increased code size or significantly reduced code growth [[1]](#1).**
 
+### Overview
+
+<img width="1278" height="3590" alt="graphviz-13" src="https://github.com/user-attachments/assets/c5ced4c6-3347-4d07-94d0-e88e68352af8" />
+
+
+### Details
+
 | Subpipeline: if (RunPartialInlining)                         |
 | ------------------------------------------------------------ |
 | MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([PartialInlinerPass](https://llvm.org/doxygen/classllvm_1_1PartialInlinerPass.html)()); |
