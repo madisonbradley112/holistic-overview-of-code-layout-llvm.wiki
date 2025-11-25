@@ -1,5 +1,8 @@
-Passes that reorder and restructure code:
+Passes that code reordering/restructuring passes find useful/rely on:
+BranchProbabilityInfo.cpp
+ - 
 
+Passes that reorder and restructure code:
 
 MachineBlockPlacement.cpp
 
@@ -24,7 +27,8 @@ Basic block sections (Post code-gen pass? related to propeller -basic-block-sect
 Block Placement (IR level)
 Does such a pass exist? Not currently. There used to be early passes at the IR level that would change the orderings of basic blocks. These older passes have been defunct on LLVM for many years. These older passes include:
 
-CodePlacementOpt.cpp
+CodePlacementOpt.cpp - Seems to be an older code placement pass that was made redundant by the introduction of MachineBlockPlacement.cpp.
+
 BasicBlockPlacement.cpp
 
 The following image is from a commit message to remove the old BasicBlockPlacement.cpp pass for these reasons:
@@ -43,7 +47,15 @@ non-fallthrough branches and other machine level details." - Chandler Carruth, L
 
 "The biggest problem with doing block layout at the IR level is that you don't have the final CFG. Lots of passes can modify the CFG, and they will have to rely on the sorts of local heuristics that already exist (and are known to perform poorly in some cases) to redo block layout after these changes. You also can't represent jump fall-throughs in the mid-level IR (nor should you be able to)." - Cameron Zwarich
 
+Here is the [LLVM commit](https://git.applefritter.com/6502/llvm-6502/commit/db35087d21f09fdde81cab7e12fc0bcd8b7d00e9?files=lib%2FCodeGen%2FCMakeLists.txt) that describes the initial version of the MachineBlockPlacement.cpp pass. 
 
+Some interesting developments to MachineBlockPlacement.cpp since its introduction:
+
+- [This LLVM developer discussion](https://reviews.llvm.org/D113424) documents a variety of changes made to the LLVM source code to integrate tail duplication with machine block placement so they can happen at the same time. The MachineBlockPlacement.cpp pass now is able to duplicate small blocks during layout reordering to create longer fallthrough chains.
+
+
+
+These older passes seem to be reliant on a BranchProbabilityInfo.cpp analysis pass that still exists in modern LLVM.
 
 - uses profile data to make sure blocks with the highest execution frequency are first, and near each other in the final funciton. Fallthrough paths should be the hottest blocks.
 - Without PGO data, uses a depth-first traversal of the CFG as a heuristic, because ordering blocks based on LLVM's depth-first traversal is a fairly good way of structuring the code for locality.
@@ -54,7 +66,7 @@ Machine Block placement (Code-gen level)
 
 Sources:
 https://www.youtube.com/watch?v=Q8rqGg6vHAE Hot cold splitting LLVM video
-
+https://groups.google.com/g/llvm-dev/c/lza4C_gHWWI/m/e0peNOeJ6SYJ
 https://llvm.org/doxygen/MachineBlockPlacement_8cpp_source.html MachineBlockPlacement.cpp
 
 
