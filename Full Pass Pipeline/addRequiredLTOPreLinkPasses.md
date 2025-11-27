@@ -1,4 +1,4 @@
-# addAnnotationRemarksPass
+# addRequiredLTOPreLinkPasses
 
 **Helper function to simply add the canonicalization of aliases pass and the name anonymization pass [[1]](#1).**
 
