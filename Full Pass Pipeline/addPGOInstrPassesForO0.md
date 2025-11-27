@@ -2,6 +2,13 @@
 
 **Helper function to add instrumentation passes to collect data for profile-guided optimizations, specifically for O0 (eg. PGOInstrumentationUse). Very similar to addPGOInstrPasses, just without loop rotation and different options for the InstrProfilingLoweringPass. [[1]](#1).**
 
+### Overview
+
+<img width="937" height="614" alt="graphviz-18" src="https://github.com/user-attachments/assets/4af5efc9-950b-4e68-a04e-4661fddaa8bd" />
+
+
+### Details
+
 | Subpipeline: if (!RunProfileGen)                             |
 | ------------------------------------------------------------ |
 | MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(PGOInstrumentationUse(ProfileFile, ProfileRemappingFile, IsCS, FS)); |
