@@ -8,6 +8,26 @@
 
 
 # Pass sub-pipelines
+## Most relevant sub-pipeline for O0/O1/O2/O3
+   * [[buildPerModuleDefaultPipeline]]
+      * [[buildO0DefaultPipeline]]
+          * [[addPGOInstrPassesForO0]]
+          * [[addRequiredLTOPreLinkPasses]]
+      * [[buildModuleSimplificationPipeline]]
+          * [[addPreInlinerPasses]]
+          * [[addPostPGOLoopRotation]]
+          * [[addPGOInstrPasses]]
+              * [[addPostPGOLoopRotation]]
+          * [[buildModuleInlinerPipeline]] 
+          * [[buildInlinerPipeline]]
+              * [[buildFunctionSimplificationPipeline]]
+      * [[buildModuleOptimizationPipeline]]
+          * [[addPGOInstrPasses]]
+              * [[addPostPGOLoopRotation]]
+          * [[addVectorPasses]]
+      * [[addAnnotationRemarksPass]]
+      * [[addRequiredLTOPreLinkPasses]]
+## All sub-pipelines
    * [[buildO1FunctionSimplificationPipeline]]
    * [[buildFunctionSimplificationPipeline]]
    * [[buildInlinerPipeline]]

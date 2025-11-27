@@ -4,8 +4,7 @@
 
 ### Overview
 
-<img width="1238" height="998" alt="graphviz-3" src="https://github.com/user-attachments/assets/d3ae7bfa-6f6b-4d3f-bfed-29d36d347afe" />
-
+<img width="1265" height="1190" alt="graphviz-8" src="https://github.com/user-attachments/assets/4ebc69f7-af35-4deb-a659-474b9f163cf1" />
 
 ### Details
 

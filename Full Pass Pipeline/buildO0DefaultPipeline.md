@@ -1,6 +1,14 @@
-# buildLTOPreLinkDefaultPipeline
+# buildO0DefaultPipeline
 
 **Sub-pipeline to build default pipeline for O0. This is the no optimization pipeline, so many of the passes are invoking callbacks that may have been added. [[1]](#1).**
+
+
+### Overview
+
+<img width="1724" height="2150" alt="graphviz-12" src="https://github.com/user-attachments/assets/c60e98e2-a5db-4ad8-9214-d8622aa04345" />
+
+
+### Details
 
 | Subpipeline: if (PGOOpt && PGOOpt->PseudoProbeForProfiling)  |
 | ------------------------------------------------------------ |
