@@ -5,7 +5,6 @@
 | Subpipeline: if (Level.getSpeedupLevel() == 1)               |
 | ------------------------------------------------------------ |
 | MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(PGOInstrumentationUse(ProfileFile, ProfileRemappingFile, IsCS, FS)); |
-| MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(RequireAnalysisPass<ProfileSummaryAnalysis, Module>()); |
 | **If Level.getSpeedupLevel() == 1, pipeline ends here.**     |
 
 | Subpipeline: if (AreStatisticsEnabled())                     |
