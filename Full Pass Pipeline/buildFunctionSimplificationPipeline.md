@@ -11,6 +11,7 @@
 | ------------------------------------------------------------ |
 | FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([CountVisitsPass](https://llvm.org/doxygen/structllvm_1_1CountVisitsPass.html)()); |
 
+-  FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([SROAPass](https://llvm.org/doxygen/classllvm_1_1SROAPass.html)([SROAOptions::ModifyCFG](https://llvm.org/doxygen/namespacellvm.html#af4e437674a39417056e3028415053139acaaa9d6e801d3edf358e569e31d9f59c)));
 - FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([EarlyCSEPass](https://llvm.org/doxygen/structllvm_1_1EarlyCSEPass.html)(true /* Enable mem-ssa. */));
 
 | Subpipeline: if (EnableKnowledgeRetention)                   |
