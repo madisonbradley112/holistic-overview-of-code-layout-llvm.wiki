@@ -18,6 +18,8 @@
           * [[addPGOInstrPasses]]
               * [[addPostPGOLoopRotation]]
           * [[buildModuleInlinerPipeline]] 
+              * [[buildFunctionSimplificationPipeline]]
+                  * [[buildO1FunctionSimplificationPipeline]]
           * [[buildInlinerPipeline]]
               * [[buildFunctionSimplificationPipeline]]
                   * [[buildO1FunctionSimplificationPipeline]]
