@@ -2,6 +2,13 @@
 
 **Helper function to add instrumentation passes to collect data for profile-guided optimizations (eg. PGOInstrumentationUse) [[1]](#1).**
 
+### Overview
+
+<img width="1142" height="518" alt="graphviz-21" src="https://github.com/user-attachments/assets/02ea9bc3-5ac7-433d-a000-3500d7bd2eb9" />
+
+
+### Details
+
 | Subpipeline: if (!RunProfileGen)                             |
 | ------------------------------------------------------------ |
 | MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(PGOInstrumentationUse(ProfileFile, ProfileRemappingFile, IsCS, FS)); |
