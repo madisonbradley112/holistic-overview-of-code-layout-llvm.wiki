@@ -2,6 +2,13 @@
 
 **Sub-pipeline to add module inlining passes. [[1]](#1).**
 
+### Overview
+
+<img width="1110" height="902" alt="graphviz-22" src="https://github.com/user-attachments/assets/ecb25988-22e7-4d34-97c1-b2cdb825f41f" />
+
+
+### Details
+
 - MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([ModuleInlinerPass](https://llvm.org/doxygen/classllvm_1_1ModuleInlinerPass.html)(IP, [UseInlineAdvisor](https://llvm.org/doxygen/namespacellvm.html#a48b65c922f69d3d7f0ed90167cbeca8d), [Phase](https://llvm.org/doxygen/AArch64FalkorHWPFFix_8cpp.html#a780618ccf661aebc12f8d991d294c950)));
 
 | Subpipeline: if (\![UseCtxProfile](https://llvm.org/doxygen/namespacellvm.html#a35b0248358fffb691a8404695d9ee0c1).empty() && [Phase](https://llvm.org/doxygen/AArch64FalkorHWPFFix_8cpp.html#a780618ccf661aebc12f8d991d294c950) == [ThinOrFullLTOPhase::ThinLTOPostLink](https://llvm.org/doxygen/namespacellvm.html#a5d737fb4258bb27586a1bffd557fbb49a5c0973ae3fdda34daff394f30f81f19b)) |
