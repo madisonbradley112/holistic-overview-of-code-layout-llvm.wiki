@@ -21,6 +21,7 @@
           * [[buildModuleInlinerPipeline]] 
           * [[buildInlinerPipeline]]
               * [[buildFunctionSimplificationPipeline]]
+                  * [[buildO1FunctionSimplificationPipeline]]
       * [[buildModuleOptimizationPipeline]]
           * [[addPGOInstrPasses]]
               * [[addPostPGOLoopRotation]]
