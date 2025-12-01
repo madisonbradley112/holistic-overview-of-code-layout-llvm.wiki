@@ -29,3 +29,5 @@
           * [[addVectorPasses]]
       * [[addAnnotationRemarksPass]]
       * [[addRequiredLTOPreLinkPasses]]
+
+# Sub-pipelines for RISC-V target architecture
