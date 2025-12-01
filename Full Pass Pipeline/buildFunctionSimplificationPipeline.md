@@ -2,6 +2,12 @@
 
 **Builds the function simplification pipeline used in non-O1 and non-O0 optimization pipelines [[1]](#1).**
 
+### Overview
+
+<img width="1430" height="5798" alt="graphviz-23" src="https://github.com/user-attachments/assets/a70438b9-8366-4a04-a003-fdafad423954" />
+
+### Details
+
 | Subpipeline: if (Level.getSpeedupLevel() == 1)               |
 | ------------------------------------------------------------ |
 | buildO1FunctionSimplificationPipeline(Level, [Phase](https://llvm.org/doxygen/AArch64FalkorHWPFFix_8cpp.html#a780618ccf661aebc12f8d991d294c950)); |
