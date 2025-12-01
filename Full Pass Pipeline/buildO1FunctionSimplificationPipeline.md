@@ -2,6 +2,13 @@
 
 **Builds the function simplification pipeline used in the O1 optimization pipeline [[1]](#1).**
 
+### Overview
+
+<img width="1404" height="3686" alt="graphviz-24" src="https://github.com/user-attachments/assets/7be72174-5a18-403e-9571-5560015b2d37" />
+
+
+### Details
+
 | Subpipeline: if (AreStatisticsEnabled())                     |
 | ------------------------------------------------------------ |
 | FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(CountVisitsPass()); |
