@@ -2,6 +2,14 @@
 
 **Helper function to add vector-related passes to the optimization pipelines (eg. loop vectorization) [[1]](#1).**
 
+
+### Overview
+
+<img width="1112" height="3206" alt="graphviz-25" src="https://github.com/user-attachments/assets/406254e5-ea6b-4355-bf14-adc1d94900a9" />
+
+
+### Details
+
 - FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([LoopVectorizePass](https://llvm.org/doxygen/structllvm_1_1LoopVectorizePass.html)([LoopVectorizeOptions](https://llvm.org/doxygen/structllvm_1_1LoopVectorizeOptions.html)(!PTO.[LoopInterleaving](https://llvm.org/doxygen/classllvm_1_1PipelineTuningOptions.html#aca24b802a8802101b5f43ca52ae51c54), !PTO.[LoopVectorization](https://llvm.org/doxygen/classllvm_1_1PipelineTuningOptions.html#af94d30491218ab25314dbff8123a9de7))));
 - FPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([InferAlignmentPass](https://llvm.org/doxygen/structllvm_1_1InferAlignmentPass.html)());
 
