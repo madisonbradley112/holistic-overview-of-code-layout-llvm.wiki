@@ -1,0 +1,19 @@
+# addIRTranslator
+
+**Adds the IR translator. [[1]](#1).**
+
+### Overview
+
+
+
+
+### Details
+
+- addPass(new [IRTranslator](https://llvm.org/doxygen/classllvm_1_1IRTranslator.html)(getOptLevel()));
+
+
+
+## References
+
+[1] [https://llvm.org/doxygen/RISCVTargetMachine_8cpp_source.html#0508](#1)
+
