@@ -1,28 +1,31 @@
-# addPGOInstrPassesForO0
+# addPreEmitPass
 
-**Helper function to add instrumentation passes to collect data for profile-guided optimizations, specifically for O0 (eg. PGOInstrumentationUse). Very similar to addPGOInstrPasses, just without loop rotation and different options for the InstrProfilingLoweringPass. [[1]](#1).**
+**Implemented by targets that want to run passes right before emitting machine code. [[1]](#1).**
 
 ### Overview
 
-<img width="937" height="614" alt="graphviz-18" src="https://github.com/user-attachments/assets/4af5efc9-950b-4e68-a04e-4661fddaa8bd" />
+
 
 
 ### Details
 
-| Subpipeline: if (!RunProfileGen)                             |
+| Subpipeline: if (TM->getOptLevel() >= [CodeGenOptLevel::Default](https://llvm.org/doxygen/namespacellvm.html#a8ec1bf8d7b792ca9fac56f8514db18d2a7a1920d61156abc05a60135aefe8bc67) && [EnableRISCVCopyPropagation](https://llvm.org/doxygen/RISCVTargetMachine_8cpp.html#aab219e28b61b68315474ef1e16d4aeb0)) |
 | ------------------------------------------------------------ |
-| MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(PGOInstrumentationUse(ProfileFile, ProfileRemappingFile, IsCS, FS)); |
-| MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(RequireAnalysisPass<ProfileSummaryAnalysis, Module>()); |
-| **If !RunProfileGen, helper function ends here.**            |
+| addPass([createMachineCopyPropagationPass](https://llvm.org/doxygen/namespacellvm.html#ae3d36829312751f45f383b1c4f95a52e)(true)); |
 
-- MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(PGOInstrumentationGen(IsCS ? [PGOInstrumentationType::CSFDO](https://llvm.org/doxygen/namespacellvm.html#a405905ea235b6f5793566aa1411d2b85a9222f28c4f27830f496c4de2b5150733): [PGOInstrumentationType::FDO](https://llvm.org/doxygen/namespacellvm.html#a405905ea235b6f5793566aa1411d2b85ad4ad311ebee92dc0993538d111f45b15)));
--  MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(InstrProfilingLoweringPass([Options](https://llvm.org/doxygen/LVOptions_8cpp.html#ab4088b7a11f3cbc38ac16a6e9c72494e), IsCS));
+| Subpipeline: if (TM->getOptLevel() >= [CodeGenOptLevel::Default](https://llvm.org/doxygen/namespacellvm.html#a8ec1bf8d7b792ca9fac56f8514db18d2a7a1920d61156abc05a60135aefe8bc67)) |
+| ------------------------------------------------------------ |
+| addPass([createRISCVLateBranchOptPass](https://llvm.org/doxygen/namespacellvm.html#ab8276bc6b0df248ef610e190547a52ed)()); |
 
-**End of addPGOInstrPassesForO0 Helper Function**
+- addPass([createRISCVIndirectBranchTrackingPass](https://llvm.org/doxygen/namespacellvm.html#a9880948b76c573cb65b779dc99df264e)());
+- addPass(&[BranchRelaxationPassID](https://llvm.org/doxygen/namespacellvm.html#a6efaf90f46371b2a436e3d95530491fe));
+- addPass([createRISCVMakeCompressibleOptPass](https://llvm.org/doxygen/namespacellvm.html#a74cb2ba499a28130da348235c347a571)());
+
+**End of addPreEmitPass Helper Function**
 
 
 
 ## References
 
-[1] [https://llvm.org/doxygen/PassBuilderPipelines_8cpp_source.html#l00885](#1)
+[1] [https://llvm.org/doxygen/RISCVTargetMachine_8cpp_source.html#0550](#1)
 

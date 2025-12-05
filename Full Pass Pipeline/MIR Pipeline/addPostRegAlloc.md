@@ -1,28 +1,23 @@
-# addPGOInstrPassesForO0
+# addPostRegAlloc
 
-**Helper function to add instrumentation passes to collect data for profile-guided optimizations, specifically for O0 (eg. PGOInstrumentationUse). Very similar to addPGOInstrPasses, just without loop rotation and different options for the InstrProfilingLoweringPass. [[1]](#1).**
+**Allows targets to add passes that should be run after register allocation [[1]](#1)[[2]](#2).**
 
 ### Overview
 
-<img width="937" height="614" alt="graphviz-18" src="https://github.com/user-attachments/assets/4af5efc9-950b-4e68-a04e-4661fddaa8bd" />
+
 
 
 ### Details
 
-| Subpipeline: if (!RunProfileGen)                             |
+| Subpipeline: if (TM->getOptLevel() != [CodeGenOptLevel::None](https://llvm.org/doxygen/namespacellvm.html#a8ec1bf8d7b792ca9fac56f8514db18d2a6adf97f83acf6453d4a6a4b1070f3754) && [EnableRedundantCopyElimination](https://llvm.org/doxygen/AArch64TargetMachine_8cpp.html#ab116eea21c829ed214f066676ba08711)) |
 | ------------------------------------------------------------ |
-| MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(PGOInstrumentationUse(ProfileFile, ProfileRemappingFile, IsCS, FS)); |
-| MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(RequireAnalysisPass<ProfileSummaryAnalysis, Module>()); |
-| **If !RunProfileGen, helper function ends here.**            |
+| addPass([createRISCVRedundantCopyEliminationPass](https://llvm.org/doxygen/namespacellvm.html#a76150f5c071558a6335ef1a6d698fc15)()); |
 
-- MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(PGOInstrumentationGen(IsCS ? [PGOInstrumentationType::CSFDO](https://llvm.org/doxygen/namespacellvm.html#a405905ea235b6f5793566aa1411d2b85a9222f28c4f27830f496c4de2b5150733): [PGOInstrumentationType::FDO](https://llvm.org/doxygen/namespacellvm.html#a405905ea235b6f5793566aa1411d2b85ad4ad311ebee92dc0993538d111f45b15)));
--  MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)(InstrProfilingLoweringPass([Options](https://llvm.org/doxygen/LVOptions_8cpp.html#ab4088b7a11f3cbc38ac16a6e9c72494e), IsCS));
-
-**End of addPGOInstrPassesForO0 Helper Function**
+**End of addPostRegAlloc Helper Function**
 
 
 
 ## References
 
-[1] [https://llvm.org/doxygen/PassBuilderPipelines_8cpp_source.html#l00885](#1)
+[1] [https://llvm.org/doxygen/RISCVTargetMachine_8cpp_source.html#0628](#1)
 

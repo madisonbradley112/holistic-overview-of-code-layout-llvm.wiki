@@ -25,6 +25,13 @@
 - [addPass](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#ab2ca200281996a1a8bc064d21d4aa238)(&[RenameIndependentSubregsID](https://llvm.org/doxygen/namespacellvm.html#aec21ef731065e5fd86dcb1a64d077918));
 - [addPass](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#ab2ca200281996a1a8bc064d21d4aa238)(&[MachineSchedulerID](https://llvm.org/doxygen/namespacellvm.html#a4f3ce4ffd1eecf7a4fef2cce86560b1a));
 
+| Subpipeline: if ([addRegAssignAndRewriteOptimized](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#a94d238c15b46f46b3e99ec226fa26402)()) |
+| ------------------------------------------------------------ |
+| [addPass](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#ab2ca200281996a1a8bc064d21d4aa238)(&[StackSlotColoringID](https://llvm.org/doxygen/namespacellvm.html#a947df27369e5b0e5d44b3109f1cc592d)); |
+| [addPostRewrite](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#affca44185a11657af16a1e67a63b78bd)(); |
+| [addPass](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#ab2ca200281996a1a8bc064d21d4aa238)(&[MachineCopyPropagationID](https://llvm.org/doxygen/namespacellvm.html#af5dc78ed1fd5966782d85bf389333790)); |
+| [addPass](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#ab2ca200281996a1a8bc064d21d4aa238)(&[MachineLICMID](https://llvm.org/doxygen/namespacellvm.html#aec913d7a94874651981c1017ac8ef6e0)); |
+
 **End of addOptimizedRegAlloc Helper Function**
 
 

@@ -144,8 +144,6 @@
 - PM->add([createStackFrameLayoutAnalysisPass](https://llvm.org/doxygen/namespacellvm.html#a430c4b2934a6fefb10167898086cc46f)());
 - [addPreEmitPass2](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#a130fc317a7f99762484a1fcc544a13d6)();
 
-
-
 **End of addMachinePasses Helper Function**
 
 
