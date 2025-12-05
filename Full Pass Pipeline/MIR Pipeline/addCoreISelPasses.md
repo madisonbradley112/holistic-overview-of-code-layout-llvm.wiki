@@ -29,7 +29,6 @@
 | [addInstSelector](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#a45c2bcfa7777e420dc7c979b639afaf9)(); |
 
 - [addPass](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#ab2ca200281996a1a8bc064d21d4aa238)(&[FinalizeISelID](https://llvm.org/doxygen/namespacellvm.html#ad12f45cb1b19922a96e91fe6a9621ebf));
-- [printAndVerify](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#a1f3df08c5aaa70199bcbe47963f77ac6)("After Instruction Selection");
 
 **End of addCoreISelPasses Subpipeline**
 

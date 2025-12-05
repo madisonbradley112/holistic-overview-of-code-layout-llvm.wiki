@@ -24,6 +24,7 @@
 - [addPass](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#ab2ca200281996a1a8bc064d21d4aa238)(&[RegisterCoalescerID](https://llvm.org/doxygen/namespacellvm.html#a1a97dc750eaae6c6c05a7f2ab03cdffc));
 - [addPass](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#ab2ca200281996a1a8bc064d21d4aa238)(&[RenameIndependentSubregsID](https://llvm.org/doxygen/namespacellvm.html#aec21ef731065e5fd86dcb1a64d077918));
 - [addPass](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#ab2ca200281996a1a8bc064d21d4aa238)(&[MachineSchedulerID](https://llvm.org/doxygen/namespacellvm.html#a4f3ce4ffd1eecf7a4fef2cce86560b1a));
+- [addRegAssignAndRewriteOptimized](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#a94d238c15b46f46b3e99ec226fa26402)()
 
 | Subpipeline: if ([addRegAssignAndRewriteOptimized](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#a94d238c15b46f46b3e99ec226fa26402)()) |
 | ------------------------------------------------------------ |

@@ -122,8 +122,6 @@
 | ------------------------------------------------------------ |
 | [addPass](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#ab2ca200281996a1a8bc064d21d4aa238)([createWindowsSecureHotPatchingPass](https://llvm.org/doxygen/namespacellvm.html#aeb62308d3b730c16cd147d7c77a98561)()); |
 
-
-
 **End of addIRPasses Helper Function**
 
 
