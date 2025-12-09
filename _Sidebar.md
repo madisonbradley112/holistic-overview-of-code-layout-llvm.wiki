@@ -3,11 +3,23 @@
 # [[Background and Theory]]
 
 # [[Research Directions]]
+  * [[Layout-Aware cost models]]
+  * [[Persistent Layout model]]
+  * [[MachineBlockPlacement improvements]]
+  * [[Early Hot Cold splitting]]
+  * [[Unified Hot Cold splitting and Partial Inlining Model]]
+  * [[Context-Sensitive Partial Inlining]]
+  * [[Explicit I-cache awareness]]
 
-# [[Passes of Interest]]
+# [[Transformations of Interest]]
+  * [[Machine Block Placement]]
+  * [[Hot Cold Splitting]]
+  * [[Machine Function Splitting]]
+  * [[Function Reordering]]
   * [[Function Inlining]]
-  * [[Function Inlining]]
-  * [[Function Inlining]]
+  * [[Function Outlining]]
+  * [[Tail Duplication/Merging]]
+  * [[CFG Simplifications]]
 
 
 # Sub-Pipelines for O0/O1/O2/O3
