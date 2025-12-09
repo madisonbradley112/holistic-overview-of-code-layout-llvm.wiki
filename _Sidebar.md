@@ -4,7 +4,10 @@
 
 # [[Research Directions]]
 
-# [[Key code layout passes]]
+# [[Passes of Interest]]
+  * [[Function Inlining]]
+  * [[Function Inlining]]
+  * [[Function Inlining]]
 
 
 # Sub-Pipelines for O0/O1/O2/O3
