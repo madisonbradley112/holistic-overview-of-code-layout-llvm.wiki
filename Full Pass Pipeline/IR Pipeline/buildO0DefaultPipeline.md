@@ -69,9 +69,9 @@
 | ------------------------------------------------------------ |
 | [invokeScalarOptimizerLateEPCallbacks](https://llvm.org/doxygen/classllvm_1_1PassBuilder.html#a2e0e9b1cc99f7bbf615c9a7513938a0c)(FPM, Level); |
 
-| MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([createModuleToFunctionPassAdaptor](https://llvm.org/doxygen/namespacellvm.html#a2386b882f14e23230b0065b7a3617f08)(std::move(FPM))); |
-| ------------------------------------------------------------ |
 | Subpipeline: if (!ScalarOptimizerLateEPCallbacks.empty() && !FPM.[isEmpty](https://llvm.org/doxygen/classllvm_1_1PassManager.html#afdd422a60efda415b943a1c35dcd7de2)()) |
+| ------------------------------------------------------------ |
+| MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([createModuleToFunctionPassAdaptor](https://llvm.org/doxygen/namespacellvm.html#a2386b882f14e23230b0065b7a3617f08)(std::move(FPM))); |
 
 - [invokeOptimizerEarlyEPCallbacks](https://llvm.org/doxygen/classllvm_1_1PassBuilder.html#a17a17ea5b5ceb7624eec6f9dd79f36a4)(MPM, Level, [Phase](https://llvm.org/doxygen/AArch64FalkorHWPFFix_8cpp.html#a780618ccf661aebc12f8d991d294c950));
 
@@ -92,6 +92,11 @@
 | MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([createModuleToFunctionPassAdaptor](https://llvm.org/doxygen/namespacellvm.html#a2386b882f14e23230b0065b7a3617f08)(std::move(FPM))); |
 
 - MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([buildCoroWrapper](https://llvm.org/doxygen/PassBuilderPipelines_8cpp.html#a660b07e812aec4cfbfe78dd044a91807)([Phase](https://llvm.org/doxygen/AArch64FalkorHWPFFix_8cpp.html#a780618ccf661aebc12f8d991d294c950)));
+
+| Subpipeline: if (\![isLTOPreLink](https://llvm.org/doxygen/PassBuilderPipelines_8cpp.html#acaebc8d799e882b2896fcee54e070388)([Phase](https://llvm.org/doxygen/AArch64FalkorHWPFFix_8cpp.html#a780618ccf661aebc12f8d991d294c950))) |
+| ------------------------------------------------------------ |
+| MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([AllocTokenPass](https://llvm.org/doxygen/classllvm_1_1AllocTokenPass.html)()); |
+
 - [invokeOptimizerLastEPCallbacks](https://llvm.org/doxygen/classllvm_1_1PassBuilder.html#af2f3b63161e415605292b1cc40b08ac1)(MPM, Level, [Phase](https://llvm.org/doxygen/AArch64FalkorHWPFFix_8cpp.html#a780618ccf661aebc12f8d991d294c950));
 
 | Subpipeline: if ([isLTOPreLink](https://llvm.org/doxygen/PassBuilderPipelines_8cpp.html#acaebc8d799e882b2896fcee54e070388)([Phase](https://llvm.org/doxygen/AArch64FalkorHWPFFix_8cpp.html#a780618ccf661aebc12f8d991d294c950))) |
