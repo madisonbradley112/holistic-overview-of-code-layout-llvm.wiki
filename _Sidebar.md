@@ -12,6 +12,7 @@
       * [[buildO0DefaultPipeline]]
           * [[addPGOInstrPassesForO0]]
           * [[addRequiredLTOPreLinkPasses]]
+          * [[buildCoroWrapper]]
       * [[buildModuleSimplificationPipeline]]
           * [[addPreInlinerPasses]]
           * [[addPostPGOLoopRotation]]
