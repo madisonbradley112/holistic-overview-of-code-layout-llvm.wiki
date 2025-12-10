@@ -11,7 +11,7 @@
 | Subpipeline: if (MCAI->[getExceptionHandlingType](https://llvm.org/doxygen/classllvm_1_1MCAsmInfo.html#af2741cb32381997a1e0f074f63d977ae)() == [ExceptionHandling::SjLj](https://llvm.org/doxygen/namespacellvm.html#a2ca3855108426698ff21517a7c884c84a0f60fd9b862dff366e18e32c6d98d96b)) |
 | ------------------------------------------------------------ |
 | [addPass](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#ab2ca200281996a1a8bc064d21d4aa238)([createSjLjEHPreparePass](https://llvm.org/doxygen/namespacellvm.html#abda3c737924193601f045b9480874e0a)([TM](https://llvm.org/doxygen/classllvm_1_1TargetPassConfig.html#a0e43f614336b22347dfdb6f20ea792df))); |
-| **Pass continues; falls through**                            |
+| **Pass continues; falls through to DwarfEHPass**             |
 
 | Subpipeline: if (MCAI->[getExceptionHandlingType](https://llvm.org/doxygen/classllvm_1_1MCAsmInfo.html#af2741cb32381997a1e0f074f63d977ae)() == [ExceptionHandling::DwarfCFI](https://llvm.org/doxygen/namespacellvm.html#a2ca3855108426698ff21517a7c884c84ab4fe87e4046ecd1f9f3d96bbf63822b3)) |
 | ------------------------------------------------------------ |

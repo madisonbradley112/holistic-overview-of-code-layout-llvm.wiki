@@ -11,6 +11,8 @@
 
 - addPass(new [IRTranslator](https://llvm.org/doxygen/classllvm_1_1IRTranslator.html)(getOptLevel()));
 
+**End of addIRTranslator Helper Function**
+
 
 
 ## References
