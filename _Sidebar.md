@@ -29,7 +29,7 @@
   * [[CFG Simplifications]]
 
 
-# Sub-Pipelines for O0/O1/O2/O3
+# Sub-Pipelines for Oz/Os/O0/O1/O2/O3
    * [[buildPerModuleDefaultPipeline]]
       * [[buildO0DefaultPipeline]]
           * [[addPGOInstrPassesForO0]]
