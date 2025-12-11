@@ -2,6 +2,12 @@
 
 **Thin sub-pipeline for link-time optimizations. [[1]](#1).**
 
+### Overview
+
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/IRPassImages/buildThinLTODefaultPipeline.png?raw=true" />
+
+### Details
+
 | Subpipeline: if (!ImportSummary \|\| !ImportSummary->[withSupportsHotColdNew](https://llvm.org/doxygen/classllvm_1_1ModuleSummaryIndex.html#aaa0ec76907a0ec2d5ea618ca950568c4)()) |
 | ------------------------------------------------------------ |
 | MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([MemProfRemoveInfo](https://llvm.org/doxygen/classllvm_1_1MemProfRemoveInfo.html)()); |

@@ -2,6 +2,12 @@
 
 **Build the fat link-time optimization pipeline. [[1]](#1).**
 
+### Overview
+
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/IRPassImages/buildFatLTODefaultPipeline.png?raw=true" />
+
+### Details
+
 | Subpipeline: if (ThinLTO)                                    |
 | ------------------------------------------------------------ |
 | MPM.[addPass](https://llvm.org/doxygen/classllvm_1_1PassManager.html#a3b988beeca0390fa8fa653d17bded384)([buildThinLTOPreLinkDefaultPipeline](https://llvm.org/doxygen/classllvm_1_1PassBuilder.html#a2832cb00a6c94208b4a06696eeeabf99)(Level)); |

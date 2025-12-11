@@ -4,7 +4,7 @@
 
 ### Overview
 
-<img width="961" height="518" alt="graphviz-16" src="https://github.com/user-attachments/assets/854776b3-61a8-42f6-96a8-e4734bb9c4ca" />
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/IRPassImages/addAnnotationRemarksPass.png?raw=true" />
 
 
 ### Details

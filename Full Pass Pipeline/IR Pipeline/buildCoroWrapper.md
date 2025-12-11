@@ -4,7 +4,7 @@
 
 ### Overview
 
-<img width="880" height="614" alt="buildCoroWrapper" src="https://github.com/user-attachments/assets/8ad262fb-3a16-4cc4-a0ce-6a4f31850d3e" />
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/IRPassImages/buildCoroWrapper.png?raw=true" />
 
 
 ### Details

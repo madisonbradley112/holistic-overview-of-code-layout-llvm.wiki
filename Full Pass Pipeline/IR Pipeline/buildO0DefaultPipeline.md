@@ -5,7 +5,7 @@
 
 ### Overview
 
-<img width="1724" height="2150" alt="graphviz-12" src="https://github.com/user-attachments/assets/c60e98e2-a5db-4ad8-9214-d8622aa04345" />
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/IRPassImages/buildO0DefaultPipeline.png?raw=true" />
 
 
 ### Details

@@ -5,7 +5,7 @@
 
 ### Overview
 
-<img width="1112" height="3206" alt="graphviz-25" src="https://github.com/user-attachments/assets/406254e5-ea6b-4355-bf14-adc1d94900a9" />
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/IRPassImages/addVectorPasses.png?raw=true" />
 
 
 ### Details

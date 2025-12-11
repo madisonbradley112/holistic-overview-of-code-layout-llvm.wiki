@@ -4,7 +4,7 @@
 
 ### Overview
 
-
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/MachinePassImages/addMachineLateOptimization.png?raw=true" />
 
 
 ### Details

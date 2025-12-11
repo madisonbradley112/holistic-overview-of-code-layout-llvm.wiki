@@ -2,6 +2,12 @@
 
 **I believe this pipeline is unused in the current version of LLVM, as there are no references to it [[1]](#1)**.
 
+### Overview
+
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/IRPassImages/buildLTODefaultPipeline.png?raw=true" />
+
+### Details
+
 - [invokeFullLinkTimeOptimizationEarlyEPCallbacks](https://llvm.org/doxygen/classllvm_1_1PassBuilder.html#ad3a19c4dfd315d77ffb14a769cf583af)(MPM, Level);
 
 | Subpipeline: if (!ExportSummary \|\| !ExportSummary->[withSupportsHotColdNew](https://llvm.org/doxygen/classllvm_1_1ModuleSummaryIndex.html#aaa0ec76907a0ec2d5ea618ca950568c4)()) |

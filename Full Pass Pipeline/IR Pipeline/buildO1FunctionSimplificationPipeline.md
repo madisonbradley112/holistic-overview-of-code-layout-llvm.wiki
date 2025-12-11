@@ -4,7 +4,7 @@
 
 ### Overview
 
-<img width="1404" height="3686" alt="graphviz-24" src="https://github.com/user-attachments/assets/7be72174-5a18-403e-9571-5560015b2d37" />
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/IRPassImages/buildO1FunctionSimplificationPipeline.png?raw=true" />
 
 
 ### Details

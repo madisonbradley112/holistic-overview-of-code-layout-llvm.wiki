@@ -5,7 +5,7 @@
 ### Overview
 
 
-<img width="1182" height="806" alt="graphviz-19" src="https://github.com/user-attachments/assets/b12e0381-c250-4b73-9cc2-b58f269e3a4d" />
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/IRPassImages/addPreInlinerPasses.png?raw=true" />
 
 
 ### Details

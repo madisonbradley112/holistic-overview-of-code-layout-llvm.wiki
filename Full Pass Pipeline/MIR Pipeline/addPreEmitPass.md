@@ -4,7 +4,7 @@
 
 ### Overview
 
-
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/MachinePassImages/addPreEmitPass.png?raw=true" />
 
 
 ### Details

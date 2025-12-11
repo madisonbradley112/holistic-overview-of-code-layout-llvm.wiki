@@ -1,5 +1,11 @@
 # buildInlinerPipeline
 
+### Overview
+
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/IRPassImages/buildInlinerPipeline.png?raw=true" />
+
+### Details
+
 **Sub-pipeline to add inlining passes. [[1]](#1).**
 
 | Subpipeline: if ([EnableGlobalAnalyses](https://llvm.org/doxygen/namespacellvm.html#a85baa9f8b9d7e23d9eb749c8f8202925)) |

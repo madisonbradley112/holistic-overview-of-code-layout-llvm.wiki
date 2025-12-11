@@ -3,7 +3,7 @@
 **Helper function to simply add the canonicalization of aliases pass and the name anonymization pass [[1]](#1).**
 
 ### Overview
-<img width="945" height="518" alt="graphviz-17" src="https://github.com/user-attachments/assets/fe4aa71c-2907-4a95-b4f3-dcfd8d538ac4" />
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/IRPassImages/addRequiredLTOPreLinkPasses.png?raw=true" />
 
 
 ### Details

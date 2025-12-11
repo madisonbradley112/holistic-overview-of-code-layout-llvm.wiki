@@ -4,7 +4,7 @@
 
 ### Overview
 
-<img width="1142" height="518" alt="graphviz-21" src="https://github.com/user-attachments/assets/02ea9bc3-5ac7-433d-a000-3500d7bd2eb9" />
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/IRPassImages/addPGOInstrPasses.png?raw=true" />
 
 
 ### Details

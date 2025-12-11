@@ -4,7 +4,7 @@
 
 ### Overview
 
-<img width="1110" height="902" alt="graphviz-22" src="https://github.com/user-attachments/assets/ecb25988-22e7-4d34-97c1-b2cdb825f41f" />
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/IRPassImages/buildModuleInlinerPipeline.png?raw=true" />
 
 
 ### Details

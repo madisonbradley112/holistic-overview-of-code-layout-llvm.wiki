@@ -2,6 +2,12 @@
 
 **Sub-pipeline to add alias analyses [[1]](#1).**
 
+### Overview
+
+<img src="https://github.com/madisonbradley112/cmput680/blob/main/subpipelineGraphs/IRPassImages/buildDefaultAAPipeline.png?raw=true" />
+
+### Details
+
 | Subpipeline: if (TM)                                         |
 | ------------------------------------------------------------ |
 | TM->registerEarlyDefaultAliasAnalyses([AA](https://llvm.org/doxygen/namespacellvm_1_1AA.html)); |
